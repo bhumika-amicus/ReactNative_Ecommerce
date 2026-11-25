@@ -1,6 +1,6 @@
 {
   "expo": {
-    "name": "react_native_ecommerce",
+    "name": "Trendify",
     "slug": "react_native_ecommerce",
     "version": "1.0.0",
     "orientation": "portrait",
@@ -18,7 +18,7 @@
         "monochromeImage": "./assets/images/android-icon-monochrome.png"
       },
       "predictiveBackGestureEnabled": false,
-      "package": "com.anonymous.react_native_ecommerce"
+      "package": "com.trendify.ecommerce"
     },
     "web": {
       "output": "server",

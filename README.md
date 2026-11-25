@@ -134,6 +134,47 @@ npx eslint src
 
 ---
 
+## 📱 Building the Standalone Android APK
+
+EAS Build compiles and packages standalone native binaries in the cloud without requiring a local Android Studio or SDK installation.
+
+### 1. Prerequisites
+- Create a free account at [expo.dev](https://expo.dev) if you haven't already.
+- Log in to your Expo account via terminal:
+  ```bash
+  npx eas-cli login
+  ```
+- Configure the EAS project (associates project ID if needed):
+  ```bash
+  npx eas-cli project:init
+  ```
+
+### 2. EAS Build Configuration (`eas.json`)
+The project includes `eas.json` with a dedicated `preview` profile configured to produce a direct-installable `.apk`:
+```json
+{
+  "build": {
+    "preview": {
+      "distribution": "internal",
+      "android": {
+        "buildType": "apk"
+      }
+    }
+  }
+}
+```
+
+### 3. Generate the APK
+Run the cloud build command:
+```bash
+npx eas-cli build --platform android --profile preview
+```
+- EAS bundles your JavaScript, generates the Android native project via Continuous Native Generation (CNG), runs Gradle build tools, and signs the package.
+- Once finished, EAS prints a direct download link and QR code in the terminal.
+- Open the link on any Android device to download and install `Trendify.apk` directly.
+
+---
+
 ## 📦 Assignment Breakdown & Milestones
 
 ### Assignment 6: Static Home Screen
@@ -159,6 +200,14 @@ npx eslint src
 - **Floating Rating Badges**: Floats `★ 4.5` over the top-left of product images, decluttering the bottom text zone and leaving the top-right open for future wishlist actions.
 - **Pulsing Skeleton Grid**: Replaced the bare spinning wheel with a 6-card pulsing skeleton screen (`ProductCardSkeleton` and `ProductGridSkeleton`), eliminating layout shift and reducing perceived wait time.
 - **Interactive Empty States**: Integrated directly into `FlatList` so users never lose access to the search bar or category chips when 0 products match.
+
+### Milestone: Bottom Tab Navigation & Unified Cart Experience
+- **Route Group Architecture (`src/app/(tabs)`)**: Centralized top-level screens into a clean 3-tab layout: **Home**, **Shop**, and **Cart**.
+- **Stack Over Tabs Pattern**: Detail screens (`product/[id]`) reside outside `(tabs)` in the root `Stack`, sliding smoothly over the tabs and hiding the bottom bar to maximize screen real estate.
+- **Dynamic Cart Badge**: The Cart tab automatically displays a real-time badge powered by `useCart().cartCount`.
+- **Single Source of Truth for Cart Access**: Removed duplicate cart button from top headers on tab screens, reserving header cart access exclusively for child stack screens where the bottom tab bar is hidden.
+- **Smart Back Navigation**: `AppHeader` dynamically checks `router.canGoBack()` so bottom tabs never show dead back arrows, while preserving back functionality when navigating from the Home feed.
+- **Touch Responder Isolation**: Resolved nested touch bubbling on disabled quantity buttons by decoupling row layout from navigation listeners.
 
 ---
 
