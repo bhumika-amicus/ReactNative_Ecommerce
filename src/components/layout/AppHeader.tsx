@@ -1,6 +1,6 @@
-import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { useRouter } from 'expo-router';
 import { ArrowLeft, Search, ShoppingBag } from 'lucide-react-native';
+import { Pressable, StyleSheet, Text, View } from 'react-native';
 
 import { Colors, Radius, Spacing, Typography } from '@/constants/theme';
 import { useCart } from '@/context/CartContext';
@@ -9,6 +9,7 @@ type AppHeaderProps = {
   title: string;
   showBack?: boolean;
   onBack?: () => void;
+  showCart?: boolean;
   onCartPress?: () => void;
   showSearch?: boolean;
   onSearchPress?: () => void;
@@ -18,6 +19,7 @@ export function AppHeader({
   title,
   showBack = false,
   onBack,
+  showCart = false,
   onCartPress,
   showSearch = false,
   onSearchPress,
@@ -25,10 +27,12 @@ export function AppHeader({
   const router = useRouter();
   const { cartCount } = useCart();
 
+  const canGoBack = Boolean(onBack) || (showBack && router.canGoBack());
+
   const handleBack = () => {
     if (onBack) {
       onBack();
-    } else {
+    } else if (router.canGoBack()) {
       router.back();
     }
   };
@@ -44,10 +48,18 @@ export function AppHeader({
     }
   };
 
+  const handleCart = () => {
+    if (onCartPress) {
+      onCartPress();
+    } else {
+      router.push('/cart');
+    }
+  };
+
   return (
     <View style={styles.header}>
       <View style={styles.leftContainer}>
-        {showBack && (
+        {canGoBack && (
           <Pressable
             onPress={handleBack}
             hitSlop={8}
@@ -82,23 +94,24 @@ export function AppHeader({
           </Pressable>
         )}
 
-        <Pressable
-          onPress={onCartPress}
-          disabled={!onCartPress}
-          hitSlop={8}
-          style={styles.cartContainer}
-          accessibilityRole="button"
-          accessibilityLabel={`Shopping cart, ${cartCount} items`}
-        >
-          <ShoppingBag size={22} color={Colors.light.text} />
-          {cartCount > 0 && (
-            <View style={styles.badge}>
-              <Text style={styles.badgeText}>
-                {cartCount > 99 ? '99+' : cartCount}
-              </Text>
-            </View>
-          )}
-        </Pressable>
+        {showCart && (
+          <Pressable
+            onPress={handleCart}
+            hitSlop={8}
+            style={styles.cartContainer}
+            accessibilityRole="button"
+            accessibilityLabel={`Shopping cart, ${cartCount} items`}
+          >
+            <ShoppingBag size={22} color={Colors.light.text} />
+            {cartCount > 0 && (
+              <View style={styles.badge}>
+                <Text style={styles.badgeText}>
+                  {cartCount > 99 ? '99+' : cartCount}
+                </Text>
+              </View>
+            )}
+          </Pressable>
+        )}
       </View>
     </View>
   );

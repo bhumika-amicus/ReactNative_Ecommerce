@@ -81,7 +81,7 @@ export default function ProductDetailScreen() {
   if (loading) {
     return (
       <SafeAreaView style={styles.safeArea} edges={['top']}>
-        <AppHeader title="Product Details" showBack />
+        <AppHeader title="Product Details" showBack showCart />
         <View style={styles.centeredContainer}>
           <ActivityIndicator size="large" color={Colors.light.primary} />
           <Text style={styles.loadingText}>Fetching product details...</Text>
@@ -97,7 +97,7 @@ export default function ProductDetailScreen() {
 
     return (
       <SafeAreaView style={styles.safeArea} edges={['top']}>
-        <AppHeader title="Product Details" showBack />
+        <AppHeader title="Product Details" showBack showCart />
         <View style={styles.centeredContainer}>
           <View style={styles.errorIconCircle}>
             <AlertCircle size={36} color={Colors.light.danger} />
@@ -135,7 +135,7 @@ export default function ProductDetailScreen() {
   return (
     <SafeAreaView style={styles.safeArea} edges={['top', 'bottom']}>
       {/* 1. Header with Back Button (Clean, stable title across states) */}
-      <AppHeader title="Product Details" showBack />
+      <AppHeader title="Product Details" showBack showCart />
 
       {/* 2. Scrollable Product Details */}
       <ScrollView

@@ -1,3 +1,5 @@
+import { useLocalSearchParams } from 'expo-router';
+import { AlertCircle, ChevronDown, X } from 'lucide-react-native';
 import {
   ComponentRef,
   useCallback,
@@ -15,8 +17,6 @@ import {
   View,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import { useLocalSearchParams } from 'expo-router';
-import { AlertCircle, ChevronDown, X } from 'lucide-react-native';
 
 import { AppHeader } from '@/components/layout/AppHeader';
 import { Button, CategoryCard, EmptyState, SearchBar } from '@/components/ui';
@@ -292,9 +292,8 @@ export default function ProductsScreen() {
                 title="No products found"
                 message={
                   searchQuery.trim()
-                    ? `No products matching "${searchQuery}"${
-                        selectedCategory !== 'All' ? ` in ${selectedCategory}` : ''
-                      }.`
+                    ? `No products matching "${searchQuery}"${selectedCategory !== 'All' ? ` in ${selectedCategory}` : ''
+                    }.`
                     : `No products available in ${selectedCategory}.`
                 }
                 onAction={handleResetFilters}
