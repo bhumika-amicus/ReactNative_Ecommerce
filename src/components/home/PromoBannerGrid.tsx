@@ -1,6 +1,6 @@
-import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { useRouter } from 'expo-router';
 import { ArrowRight } from 'lucide-react-native';
+import { Pressable, StyleSheet, Text, View } from 'react-native';
 
 import { Card } from '@/components/ui';
 import { Colors, Radius, Spacing, Typography } from '@/constants/theme';
@@ -16,14 +16,12 @@ const PROMOS: PromoItem[] = [
   {
     id: 'new',
     title: 'New Arrivals',
-    description: 'Fresh drops just landed this week.',
-    category: 'Audio',
+    description: 'Fresh drops just landed this week.'
   },
   {
     id: 'bestsellers',
     title: 'Best Sellers',
-    description: 'Customer top picks and favorites.',
-    category: 'Wearables',
+    description: 'Customer top picks and favorites.'
   },
   {
     id: 'sale',
@@ -40,15 +38,8 @@ const PROMOS: PromoItem[] = [
 export function PromoBannerGrid() {
   const router = useRouter();
 
-  const handlePress = (category?: string) => {
-    if (category) {
-      router.push({
-        pathname: '/products',
-        params: { category },
-      });
-    } else {
+  const handlePress = () => {
       router.push('/products');
-    }
   };
 
   return (
@@ -62,7 +53,7 @@ export function PromoBannerGrid() {
             style={styles.cardWrapper}
           >
             <Pressable
-              onPress={() => handlePress(promo.category)}
+              onPress={handlePress}
               style={({ pressed }) => [
                 styles.cardContent,
                 pressed && styles.cardPressed,
