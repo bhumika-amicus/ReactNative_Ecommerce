@@ -9,7 +9,7 @@ This application follows **Domain-Driven / Feature-Based Architecture**, utilizi
 ## 📱 Features
 
 - **Domain-Driven Architecture**: Structured around business domains (`src/features/products`) to ensure high cohesion and maintainability.
-- **Dynamic Home Screen**: Features an immersive hero banner with glass-morphic badges, 2x2 promo cards, live API featured carousel, clean category cards, a unified midnight trust bar, and a minimalist footer.
+- **Dynamic Home Screen**: Features an immersive lifestyle hero banner, live API featured carousel, and clean interactive category cards—completely free of non-functional static fluff.
 - **Virtualized Product Grid**: Built with `<FlatList>` (2 columns), featuring view recycling, memoized `renderItem`, and windowing for lag-free 60/120fps scrolling.
 - **Live FakeStore REST API Integration**: Fully asynchronous network communication with `fakestoreapi.com`, robust loading indicators, and resilient error recovery.
 - **Native Pull-to-Refresh (`RefreshControl`)**: Non-destructive pull-to-refresh on both the Home feed and the Product Catalog screen—keeping existing data visible even during brief network drops.
@@ -301,5 +301,12 @@ npx eas-cli build --platform android --profile preview
 ### 3. Generics in Reusable UI Primitives (`<T extends string = string>`)
 - **The Problem**: If a reusable component like `RadioGroup` typed its value as plain `string`, any screen with a strict union type (e.g. `type ShippingMethod = 'standard' | 'express' | 'overnight'`) would produce TypeScript type errors on `onSelect={setShippingMethod}` because plain `string` is wider than the union.
 - **The Solution**: Using a Generic parameter `<T extends string = string>` allows `RadioGroup` to adapt dynamically to the caller's exact union type. This eliminates the need for unsafe type assertions (`as ShippingMethod`) while keeping the UI primitive 100% reusable across checkout, payments, and filters.
+
+### 4. Mobile Navigation Ergonomics vs. Desktop Breadcrumbs
+- **The Concept**: Why mobile-first apps avoid breadcrumb trails (`Home > Shop > Category`) on listing screens.
+- **Mobile-First Principles**:
+  - Breadcrumbs were created for wide desktop displays with deep URL trees and no bottom tabs.
+  - On phones, horizontal space is limited (360–400px). The **Bottom Tab Bar** (with active Shop indicator), **Top Header** (with back navigation), and **Category Chips** already provide clear orientation without squishing the screen.
+  - Removing redundant breadcrumbs maximizes vertical space for actual product cards and native touch targets.
 
 ---

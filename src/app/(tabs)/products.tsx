@@ -19,7 +19,12 @@ import {
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { AppHeader } from '@/components/layout/AppHeader';
-import { Button, CategoryCard, EmptyState, SearchBar } from '@/components/ui';
+import {
+  Button,
+  CategoryCard,
+  EmptyState,
+  SearchBar,
+} from '@/components/ui';
 import { Colors, Radius, Spacing, Typography } from '@/constants/theme';
 import { ProductGrid } from '@/features/products/components/ProductGrid';
 import { ProductGridSkeleton } from '@/features/products/components/ProductGridSkeleton';
@@ -189,7 +194,7 @@ export default function ProductsScreen() {
       <AppHeader title="All Products" showBack />
 
       <View style={styles.content}>
-        {/* 2. Elevated Real-time Search Input */}
+        {/* 1. Elevated Real-time Search Input */}
         <SearchBar
           value={searchQuery}
           onChangeText={setSearchQuery}
