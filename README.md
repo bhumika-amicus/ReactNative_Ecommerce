@@ -283,3 +283,23 @@ npx eas-cli build --platform android --profile preview
 
 ### 5. 100% Centralized Theme Tokens
 - Zero hardcoded hex strings across all UI components. All surfaces, borders, text, status indicators, and promo tints are defined in `src/constants/theme.ts`.
+
+---
+
+## 💡 Key Concept Clarifications & Study Notes (Revision Guide)
+
+### 1. `TextInputProps` vs. Classes
+- **The Concept**: `TextInputProps` is a TypeScript type interface, not a JavaScript runtime class.
+- **The Principle**: When writing `interface InputFieldProps extends TextInputProps`, the `extends` keyword automatically inherits all 50+ built-in React Native `<TextInput>` settings (`placeholder`, `keyboardType`, `maxLength`, etc.), avoiding having to manually re-type them.
+
+### 2. React 19 Ref Typing: `Ref<ComponentRef<typeof TextInput>>`
+- **The Concept**: A `ref` is a direct reference ("remote control") to the native input element.
+- **Why It Matters**: `ComponentRef<typeof TextInput>` is React 19's canonical type for native component refs (officially replacing the deprecated `ElementRef`).
+- **Use Case**: Allows keyboard focus chaining (`returnKeyType="next"` &rarr; `onSubmitEditing={() => nextRef.current?.focus()}`).
+
+
+### 3. Generics in Reusable UI Primitives (`<T extends string = string>`)
+- **The Problem**: If a reusable component like `RadioGroup` typed its value as plain `string`, any screen with a strict union type (e.g. `type ShippingMethod = 'standard' | 'express' | 'overnight'`) would produce TypeScript type errors on `onSelect={setShippingMethod}` because plain `string` is wider than the union.
+- **The Solution**: Using a Generic parameter `<T extends string = string>` allows `RadioGroup` to adapt dynamically to the caller's exact union type. This eliminates the need for unsafe type assertions (`as ShippingMethod`) while keeping the UI primitive 100% reusable across checkout, payments, and filters.
+
+---

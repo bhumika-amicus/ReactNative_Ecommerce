@@ -38,6 +38,17 @@
     "experiments": {
       "typedRoutes": true,
       "reactCompiler": true
-    }
+    },
+    "extra": {
+      "router": {
+        "asyncRoutes": {
+          "web": true
+        }
+      },
+      "eas": {
+        "projectId": "e8f84471-4da2-4139-bb00-637a4ea8a7a2"
+      }
+    },
+    "owner": "bhumikadeshmukh"
   }
 }

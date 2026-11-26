@@ -2,7 +2,6 @@ import { Image } from 'expo-image';
 import { useRouter } from 'expo-router';
 import { Trash2 } from 'lucide-react-native';
 import {
-  Alert,
   FlatList,
   Pressable,
   StyleSheet,
@@ -24,18 +23,10 @@ export default function CartScreen() {
     totalPrice,
     updateQuantity,
     removeFromCart,
-    clearCart,
   } = useCart();
 
   const handleCheckout = () => {
-    Alert.alert(
-      'Checkout',
-      `Ready to checkout ${cartCount} items totaling $${totalPrice.toFixed(2)}. Checkout processing will be available in the upcoming checkout release!`,
-      [
-        { text: 'Clear Cart', style: 'destructive', onPress: clearCart },
-        { text: 'OK', style: 'default' },
-      ]
-    );
+    router.push('/checkout');
   };
 
   const renderCartItem = ({ item }: { item: CartItem }) => {
