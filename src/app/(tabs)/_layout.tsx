@@ -1,5 +1,5 @@
 import { Tabs } from 'expo-router';
-import { Home, ShoppingBag, ShoppingCart } from 'lucide-react-native';
+import { Home, ShoppingBag, ShoppingCart, User } from 'lucide-react-native';
 
 import { Colors, Typography } from '@/constants/theme';
 import { useCart } from '@/context/CartContext';
@@ -48,6 +48,13 @@ export default function TabLayout() {
             fontSize: Typography.micro,
           },
           tabBarIcon: ({ color, size }) => <ShoppingCart size={size} color={color} />,
+        }}
+      />
+      <Tabs.Screen
+        name="profile"
+        options={{
+          title: 'Profile',
+          tabBarIcon: ({ color, size }) => <User size={size} color={color} />,
         }}
       />
     </Tabs>

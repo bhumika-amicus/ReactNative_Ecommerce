@@ -10,8 +10,6 @@ export interface CheckoutFormData {
   postalCode: string;
   phone: string;
   shippingMethod: ShippingMethodId;
-  saveAddress: boolean;
-  sameAsBilling: boolean;
 }
 
 export type FormErrors = Partial<Record<keyof CheckoutFormData, string>>;
@@ -28,14 +26,12 @@ export const SHIPPING_OPTIONS: RadioOption<ShippingMethodId>[] = [
     title: 'Express Shipping',
     subtitle: 'Estimated 1–2 business days',
     price: '$9.99',
-    badge: 'Popular',
   },
   {
     value: 'overnight',
     title: 'Overnight Priority',
     subtitle: 'Guaranteed next business day',
     price: '$19.99',
-    badge: 'Fastest',
   },
 ];
 

@@ -10,7 +10,6 @@ import {
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useRouter } from 'expo-router';
-import { ShieldCheck } from 'lucide-react-native';
 
 import { AppHeader } from '@/components/layout/AppHeader';
 import {
@@ -18,9 +17,8 @@ import {
   Card,
   InputField,
   RadioGroup,
-  SwitchRow,
 } from '@/components/ui';
-import { Colors, Radius, Spacing, Typography } from '@/constants/theme';
+import { Colors, Spacing, Typography } from '@/constants/theme';
 import { useCart } from '@/context/CartContext';
 import { OrderSuccessModal } from '@/features/checkout/components/OrderSuccessModal';
 import {
@@ -39,8 +37,6 @@ const INITIAL_FORM_DATA: CheckoutFormData = {
   postalCode: '',
   phone: '',
   shippingMethod: 'standard',
-  saveAddress: true,
-  sameAsBilling: true,
 };
 
 export default function CheckoutScreen() {
@@ -230,28 +226,7 @@ export default function CheckoutScreen() {
             />
           </Card>
 
-          {/* Section 3: Delivery Preferences */}
-          <Card variant="elevated" style={styles.cardSection}>
-            <View style={styles.sectionHeader}>
-              <Text style={styles.sectionTitle}>Preferences</Text>
-            </View>
-
-            <SwitchRow
-              title="Save address for future purchases"
-              subtitle="Securely stored in your local account"
-              value={formData.saveAddress}
-              onValueChange={(val) => updateField('saveAddress', val)}
-            />
-
-            <SwitchRow
-              title="Billing address same as shipping"
-              subtitle="Charges billed to delivery location"
-              value={formData.sameAsBilling}
-              onValueChange={(val) => updateField('sameAsBilling', val)}
-            />
-          </Card>
-
-          {/* Section 4: Price Breakdown */}
+          {/* Section 3: Price Breakdown */}
           <Card variant="elevated" style={styles.cardSection}>
             <View style={styles.sectionHeader}>
               <Text style={styles.sectionTitle}>Order Summary</Text>
@@ -282,13 +257,6 @@ export default function CheckoutScreen() {
             <View style={styles.summaryRow}>
               <Text style={styles.totalLabel}>Total</Text>
               <Text style={styles.totalValue}>${grandTotal.toFixed(2)}</Text>
-            </View>
-
-            <View style={styles.trustBadge}>
-              <ShieldCheck size={16} color={Colors.light.success} />
-              <Text style={styles.trustBadgeText}>
-                Encrypted & Secure 256-bit Checkout
-              </Text>
             </View>
           </Card>
 
@@ -389,21 +357,6 @@ const styles = StyleSheet.create({
     fontSize: Typography.heading,
     fontWeight: '800',
     color: Colors.light.primary,
-  },
-  trustBadge: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'center',
-    gap: Spacing.xs,
-    backgroundColor: Colors.light.promos.blue.bg,
-    paddingVertical: Spacing.two,
-    borderRadius: Radius.small,
-    marginTop: Spacing.xs,
-  },
-  trustBadgeText: {
-    fontSize: Typography.micro,
-    color: Colors.light.promos.blue.accent,
-    fontWeight: '600',
   },
   submitButton: {
     width: '100%',
