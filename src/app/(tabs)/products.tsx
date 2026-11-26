@@ -61,7 +61,30 @@ export default function ProductsScreen() {
     filteredProducts,
   } = useProductFilters(products);
 
-  // 3. Category Horizontal Auto-Scroll (Centers selected category on mount or tap)
+  // 3. Mobile Infinite Scroll Pagination State (PAGE_SIZE = 8)
+  const PAGE_SIZE = 8;
+  const currentFilterKey = `${selectedCategory}-${searchQuery}-${sortBy}`;
+  const [prevFilterKey, setPrevFilterKey] = useState(currentFilterKey);
+  const [displayLimit, setDisplayLimit] = useState<number>(PAGE_SIZE);
+  const [loadingMore, setLoadingMore] = useState<boolean>(false);
+  const loadMoreTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+
+  // Synchronize pagination limit when filter parameters change during render
+  if (prevFilterKey !== currentFilterKey) {
+    setPrevFilterKey(currentFilterKey);
+    setDisplayLimit(PAGE_SIZE);
+  }
+
+  // Cleanup load-more timer on unmount
+  useEffect(() => {
+    return () => {
+      if (loadMoreTimerRef.current) {
+        clearTimeout(loadMoreTimerRef.current);
+      }
+    };
+  }, []);
+
+  // 4. Category Horizontal Auto-Scroll (Centers selected category on mount or tap)
   const categoryScrollRef = useRef<ComponentRef<typeof ScrollView>>(null);
   const categoryOffsets = useRef<Record<string, number>>({});
 
@@ -138,6 +161,7 @@ export default function ProductsScreen() {
    */
   const onRefresh = useCallback(() => {
     setRefreshing(true);
+    setDisplayLimit(8);
     handleReload(true);
   }, [handleReload]);
 
@@ -160,6 +184,22 @@ export default function ProductsScreen() {
         return 'Most Relevant';
     }
   }, [sortBy]);
+
+  // 8. Paginated Product Slice & Infinite Scroll Load-More Handler
+  const paginatedProducts = useMemo(() => {
+    return filteredProducts.slice(0, displayLimit);
+  }, [filteredProducts, displayLimit]);
+
+  const hasMore = displayLimit < filteredProducts.length;
+
+  const handleLoadMore = useCallback(() => {
+    if (loadingMore || displayLimit >= filteredProducts.length) return;
+    setLoadingMore(true);
+    loadMoreTimerRef.current = setTimeout(() => {
+      setDisplayLimit((prev) => prev + PAGE_SIZE);
+      setLoadingMore(false);
+    }, 350);
+  }, [loadingMore, displayLimit, filteredProducts.length, setDisplayLimit]);
 
   // ─── STATE A: Full-Page Error State with Retry (Only if initial load fails and 0 products exist) ───
   if (error && !loading && products.length === 0) {
@@ -289,16 +329,22 @@ export default function ProductsScreen() {
           <ProductGridSkeleton count={6} />
         ) : (
           <ProductGrid
-            products={filteredProducts}
+            products={paginatedProducts}
             refreshing={refreshing}
             onRefresh={onRefresh}
+            onLoadMore={handleLoadMore}
+            isLoadingMore={loadingMore}
+            hasMore={hasMore}
             ListEmptyComponent={
               <EmptyState
                 title="No products found"
                 message={
                   searchQuery.trim()
-                    ? `No products matching "${searchQuery}"${selectedCategory !== 'All' ? ` in ${selectedCategory}` : ''
-                    }.`
+                    ? `No products matching "${searchQuery}"${
+                        selectedCategory !== 'All'
+                          ? ` in ${selectedCategory}`
+                          : ''
+                      }.`
                     : `No products available in ${selectedCategory}.`
                 }
                 onAction={handleResetFilters}

@@ -261,6 +261,14 @@ npx eas-cli build --platform android --profile preview
 - **The UX Friction**: When a user selects a category from Home that sits further down the list (e.g. *Women's Fashion* is the 5th chip), horizontal `ScrollView` by default mounts at $x = 0$. The active chip sits hidden off-screen to the right, forcing users to manually swipe right just to see their active selection.
 - **The Decision**: We attached React Native's native `onLayout` event to each category chip to record its exact horizontal pixel coordinate. When the active category is measured, the `ScrollView` automatically glides to bring that active chip directly into view. When filters are cleared, it smoothly scrolls back to $x = 0$ (*All*).
 
+### 12. Mobile-First Pagination: Infinite Scroll Batching (`onEndReached`) vs. Web Page Numbers
+- **The UX Friction**: Desktop web pagination uses numbered links (`[1] [2] [3] Next >`). On mobile phones, tapping tiny number buttons is tedious, and wiping the screen on each page causes layout jumps.
+- **The Decision**: We implemented batch-based infinite scroll with `PAGE_SIZE = 8`:
+  - **Batch Slicing**: Slices the active catalog into incremental batches of 8 items, matching natural phone viewport height.
+  - **Scroll Detection (`onEndReachedThreshold={0.4}`)**: Flawlessly triggers the next batch as the user approaches the bottom.
+  - **Loading Footer (`ListFooterComponent`)**: Shows a sleek `ActivityIndicator` while loading, and a subtle divider with `"You've reached the end of the catalog"` when the catalog is exhausted.
+  - **Render-Time State Reset**: Automatically resets back to page 1 (`PAGE_SIZE = 8`) when search queries or category filters change, adhering to React 19's render-time synchronization pattern without cascading `useEffect` warnings.
+
 ---
 
 ## 🧠 Core Mobile Architecture & UX Best Practices

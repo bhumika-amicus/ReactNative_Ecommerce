@@ -1,13 +1,16 @@
 import { useCallback } from 'react';
 import {
+  ActivityIndicator,
   FlatList,
   FlatListProps,
   ListRenderItemInfo,
   RefreshControl,
   StyleSheet,
+  Text,
+  View,
 } from 'react-native';
 
-import { Colors, Spacing } from '@/constants/theme';
+import { Colors, Spacing, Typography } from '@/constants/theme';
 import { ProductCard } from '@/features/products/components/ProductCard';
 import type { Product } from '@/features/products/types/product';
 
@@ -16,6 +19,9 @@ type ProductGridProps = {
   refreshing?: boolean;
   onRefresh?: () => void;
   ListEmptyComponent?: FlatListProps<Product>['ListEmptyComponent'];
+  onLoadMore?: () => void;
+  isLoadingMore?: boolean;
+  hasMore?: boolean;
 };
 
 export function ProductGrid({
@@ -23,6 +29,9 @@ export function ProductGrid({
   refreshing = false,
   onRefresh,
   ListEmptyComponent,
+  onLoadMore,
+  isLoadingMore = false,
+  hasMore = false,
 }: ProductGridProps) {
   /**
    * Day 6 Optimization: Memoize renderItem to prevent re-allocating a new anonymous
@@ -38,6 +47,38 @@ export function ProductGrid({
    */
   const keyExtractor = useCallback((item: Product) => item.id, []);
 
+  /**
+   * Assignment 12: Mobile-First Pagination Footer.
+   * - Shows a spinner while fetching the next batch.
+   * - Shows a subtle completion divider when all products have loaded.
+   */
+  const renderFooter = useCallback(() => {
+    if (products.length === 0) return null;
+
+    if (isLoadingMore) {
+      return (
+        <View style={styles.footerContainer}>
+          <ActivityIndicator size="small" color={Colors.light.primary} />
+          <Text style={styles.footerLoadingText}>Loading more products...</Text>
+        </View>
+      );
+    }
+
+    if (!hasMore && products.length > 0) {
+      return (
+        <View style={styles.footerContainer}>
+          <View style={styles.footerLine} />
+          <Text style={styles.footerEndText}>
+            {"You've reached the end of the catalog"}
+          </Text>
+          <View style={styles.footerLine} />
+        </View>
+      );
+    }
+
+    return null;
+  }, [products.length, isLoadingMore, hasMore]);
+
   return (
     <FlatList
       data={products}
@@ -50,6 +91,9 @@ export function ProductGrid({
         products.length === 0 && styles.emptyContent,
       ]}
       ListEmptyComponent={ListEmptyComponent}
+      ListFooterComponent={renderFooter}
+      onEndReached={hasMore && !isLoadingMore ? onLoadMore : undefined}
+      onEndReachedThreshold={0.4}
       showsVerticalScrollIndicator={false}
       keyboardShouldPersistTaps="handled"
       keyboardDismissMode="on-drag"
@@ -84,5 +128,27 @@ const styles = StyleSheet.create({
   emptyContent: {
     flexGrow: 1,
     justifyContent: 'center',
+  },
+  footerContainer: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    paddingVertical: Spacing.four,
+    gap: Spacing.two,
+  },
+  footerLoadingText: {
+    fontSize: Typography.caption,
+    color: Colors.light.textSecondary,
+  },
+  footerLine: {
+    flex: 1,
+    height: 1,
+    backgroundColor: Colors.light.border,
+  },
+  footerEndText: {
+    fontSize: Typography.caption,
+    color: Colors.light.textSecondary,
+    fontWeight: '500',
+    paddingHorizontal: Spacing.xs,
   },
 });
