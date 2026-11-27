@@ -8,52 +8,36 @@ import { useCart } from '@/context/CartContext';
 type AppHeaderProps = {
   title: string;
   showBack?: boolean;
-  onBack?: () => void;
   showCart?: boolean;
-  onCartPress?: () => void;
   showSearch?: boolean;
-  onSearchPress?: () => void;
 };
 
 export function AppHeader({
   title,
   showBack = false,
-  onBack,
   showCart = false,
-  onCartPress,
   showSearch = false,
-  onSearchPress,
 }: AppHeaderProps) {
   const router = useRouter();
   const { cartCount } = useCart();
 
-  const canGoBack = Boolean(onBack) || (showBack && router.canGoBack());
+  const canGoBack = showBack && router.canGoBack();
 
   const handleBack = () => {
-    if (onBack) {
-      onBack();
-    } else if (router.canGoBack()) {
+    if (router.canGoBack()) {
       router.back();
     }
   };
 
   const handleSearch = () => {
-    if (onSearchPress) {
-      onSearchPress();
-    } else {
-      router.push({
-        pathname: '/products',
-        params: { autoFocus: 'true' },
-      });
-    }
+    router.push({
+      pathname: '/products',
+      params: { autoFocus: 'true' },
+    });
   };
 
   const handleCart = () => {
-    if (onCartPress) {
-      onCartPress();
-    } else {
-      router.push('/cart');
-    }
+    router.push('/cart');
   };
 
   return (

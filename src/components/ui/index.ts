@@ -6,4 +6,3 @@ export * from './InputField';
 export * from './QuantitySelector';
 export * from './RadioGroup';
 export * from './SearchBar';
-export * from './SwitchRow';

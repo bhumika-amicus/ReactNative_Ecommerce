@@ -44,27 +44,32 @@ react_native_ecommerce/
 │
 └── src/
     ├── app/                     # Navigation Routes (Expo Router)
-    │   ├── _layout.tsx          # Root shell (CartProvider & Stack Navigator)
-    │   ├── index.tsx            # Home Screen (Assignment 6 - Feed & Carousel)
-    │   ├── products.tsx         # Product Catalog (Assignment 5/7 - Grid & Filters)
+    │   ├── _layout.tsx          # Root Stack Shell (CartProvider, StatusBar, Stack Navigator)
+    │   ├── checkout.tsx         # Checkout Screen (Assignment 9 - Shipping Form & Summary)
+    │   ├── (tabs)/              # Main App Bottom Tabs (Assignment 10)
+    │   │   ├── _layout.tsx      # Tab Navigator (Home, Shop, Cart with badge, Profile)
+    │   │   ├── index.tsx        # Home Screen (Assignment 11 - Hero, Carousel, Categories)
+    │   │   ├── products.tsx     # Shop Catalog (Assignment 12 - Grid, Search, Sort, Pagination)
+    │   │   ├── cart.tsx         # Cart Screen (Assignment 10 - Items list, stepper, checkout trigger)
+    │   │   └── profile.tsx      # Profile Screen (Assignment 10 - User card, addresses, orders)
     │   └── product/
-    │       └── [id].tsx         # Product Details Screen (PDP with Stepper)
+    │       └── [id].tsx         # Product Details Screen (PDP with Stepper & Add to Cart)
     │
     ├── components/
     │   ├── home/                # Modular Home Screen Sections
     │   │   ├── HeroBanner.tsx               # Immersive lifestyle hero card
-    │   │   ├── PromoBannerGrid.tsx          # 2x2 soft pastel promo cards
     │   │   ├── FeaturedProductsSection.tsx  # Live horizontal carousel with retry
-    │   │   ├── ShopByCategorySection.tsx    # API-ready category cards
-    │   │   ├── ServiceHighlights.tsx        # Unified midnight trust bar
-    │   │   └── FooterSection.tsx            # Minimalist brand signature & copyright
+    │   │   └── ShopByCategorySection.tsx    # API-ready category cards
     │   ├── layout/
-    │   │   └── AppHeader.tsx    # Branded top app bar with live cart badge
+    │   │   └── AppHeader.tsx    # Branded top app bar with dynamic actions & back navigation
     │   └── ui/                  # Reusable Design System Primitives
     │       ├── Button.tsx       # Reusable Pressable button (variants & sizes)
     │       ├── Card.tsx         # Reusable surface card (elevated, bordered, flat)
     │       ├── CategoryCard.tsx # Filter pills with active selection
+    │       ├── EmptyState.tsx   # Contextual empty state with action button
+    │       ├── InputField.tsx   # Controlled input with validation & focus chaining
     │       ├── QuantitySelector.tsx # Number stepper with boundary guards
+    │       ├── RadioGroup.tsx   # Generic radio selection group (<T extends string>)
     │       └── SearchBar.tsx    # Controlled search input with clear trigger
     │
     ├── constants/               # Design Tokens
@@ -77,14 +82,30 @@ react_native_ecommerce/
     │   └── apiClient.ts         # Centralized HTTP Client & ApiError
     │
     └── features/                # Domain-Specific Feature Modules
-        └── products/
+        ├── checkout/            # Checkout Domain Module (Assignment 9)
+        │   ├── components/
+        │   │   └── OrderSuccessModal.tsx  # Self-contained order confirmation popup
+        │   ├── types/
+        │   │   └── checkout.ts            # Shipping options, rates, form data types
+        │   └── utils/
+        │       └── validateCheckout.ts    # Pure, deterministic validation engine
+        │
+        └── products/            # Product Catalog Domain Module (Assignments 11 & 12)
             ├── components/
-            │   ├── ProductCard.tsx   # Individual product card (2-line title symmetry)
-            │   └── ProductGrid.tsx   # 2-column FlatList with memoized renderItem
+            │   ├── ProductCard.tsx         # 2-column card with 2-line title symmetry
+            │   ├── ProductCardSkeleton.tsx # Pulsing single card skeleton
+            │   ├── ProductGrid.tsx         # Virtualized FlatList with batch pagination
+            │   ├── ProductGridSkeleton.tsx # 6-card pulsing skeleton grid
+            │   └── SortModal.tsx           # Action sheet for price and rating sorting
+            ├── hooks/
+            │   └── useProductFilters.ts    # Multi-facet filtering & sorting engine
             ├── services/
-            │   └── productService.ts # REST API integration (fetchProducts, fetchProductById)
-            └── types/
-                └── product.ts        # ApiProduct DTO, Product Entity & Adapter
+            │   └── productService.ts       # REST API integration (fetchProducts, fetchProductById)
+            ├── types/
+            │   ├── filter.ts               # Filter state & sort option unions
+            │   └── product.ts              # ApiProduct DTO, Product Entity & Adapter
+            └── utils/
+                └── filterProducts.ts       # Pure in-memory filter & sort algorithm
 ```
 
 ---
