@@ -5,6 +5,7 @@ export const Colors = {
     // Brand & Primary
     primary: '#0866E9',
     primaryPressed: '#0757C7',
+    primaryTintPressed: 'rgba(8, 102, 233, 0.08)',
 
     // Content & Typography
     text: '#172033',
@@ -35,6 +36,7 @@ export const Colors = {
     backgroundElement: '#F0F0F3',
     backgroundSelected: '#E0E1E6',
     overlayDark: 'rgba(15, 23, 42, 0.72)',
+    overlayScrim: 'rgba(15, 23, 42, 0.48)',
     overlaySubtle: 'rgba(15, 23, 42, 0.25)',
     overlayGlass: 'rgba(255, 255, 255, 0.18)',
     borderGlass: 'rgba(255, 255, 255, 0.25)',
@@ -63,6 +65,7 @@ export const Colors = {
   dark: {
     primary: '#3B82F6',
     primaryPressed: '#2563EB',
+    primaryTintPressed: 'rgba(59, 130, 246, 0.12)',
 
     text: '#F8FAFC',
     textSecondary: '#A7B0C0',
@@ -88,6 +91,7 @@ export const Colors = {
     backgroundElement: '#212225',
     backgroundSelected: '#2E3135',
     overlayDark: 'rgba(0, 0, 0, 0.75)',
+    overlayScrim: 'rgba(0, 0, 0, 0.52)',
     overlaySubtle: 'rgba(0, 0, 0, 0.35)',
     overlayGlass: 'rgba(255, 255, 255, 0.12)',
     borderGlass: 'rgba(255, 255, 255, 0.15)',
@@ -150,6 +154,12 @@ export const Typography = {
   title: 20,
   heading: 24,
   display: 28,
+} as const;
+
+export const LineHeight = {
+  tight: 18,
+  body: 22,
+  heading: 28,
 } as const;
 
 export const Spacing = {

@@ -168,7 +168,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: Spacing.xs,
   },
   badgeText: {
-    color: Colors.light.surface,
+    color: Colors.light.textInverse,
     fontSize: Typography.badge,
     fontWeight: '700',
   },

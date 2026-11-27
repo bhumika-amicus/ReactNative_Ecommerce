@@ -1,9 +1,15 @@
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { Platform, Pressable, StyleSheet, Text, View } from 'react-native';
 import { Image } from 'expo-image';
 import { useRouter } from 'expo-router';
 import { ArrowRight, Sparkles } from 'lucide-react-native';
 
-import { Colors, Radius, Spacing, Typography } from '@/constants/theme';
+import {
+  Colors,
+  LineHeight,
+  Radius,
+  Spacing,
+  Typography,
+} from '@/constants/theme';
 
 export function HeroBanner() {
   const router = useRouter();
@@ -22,13 +28,13 @@ export function HeroBanner() {
         source={{
           uri: 'https://images.unsplash.com/photo-1546435770-a3e426bf472b?w=1000&auto=format&fit=crop&q=80',
         }}
-        style={styles.backgroundImage}
+        style={StyleSheet.absoluteFill}
         contentFit="cover"
         transition={250}
       />
 
       {/* Clean gradient scrim for guaranteed text legibility */}
-      <View style={styles.scrim} />
+      <View style={[StyleSheet.absoluteFill, styles.scrim]} />
 
       {/* Content */}
       <View style={styles.content}>
@@ -62,32 +68,31 @@ const styles = StyleSheet.create({
     height: 225,
     borderRadius: Radius.large,
     overflow: 'hidden',
-    marginBottom: Spacing.four,
     backgroundColor: Colors.light.surfaceDark,
-    shadowColor: Colors.light.shadow,
-    shadowOffset: { width: 0, height: 4 },
-    shadowOpacity: 0.1,
-    shadowRadius: 10,
-    elevation: 3,
+    ...Platform.select({
+      ios: {
+        shadowColor: Colors.light.shadow,
+        shadowOffset: { width: 0, height: 4 },
+        shadowOpacity: 0.1,
+        shadowRadius: 10,
+      },
+      android: {
+        elevation: 3,
+      },
+      default: {
+        shadowColor: Colors.light.shadow,
+        shadowOffset: { width: 0, height: 4 },
+        shadowOpacity: 0.1,
+        shadowRadius: 10,
+      },
+    }),
   },
   containerPressed: {
     opacity: 0.96,
     transform: [{ scale: 0.995 }],
   },
-  backgroundImage: {
-    position: 'absolute',
-    top: 0,
-    left: 0,
-    right: 0,
-    bottom: 0,
-  },
   scrim: {
-    position: 'absolute',
-    top: 0,
-    left: 0,
-    right: 0,
-    bottom: 0,
-    backgroundColor: 'rgba(15, 23, 42, 0.48)',
+    backgroundColor: Colors.light.overlayScrim,
   },
   content: {
     flex: 1,
@@ -117,15 +122,14 @@ const styles = StyleSheet.create({
     fontSize: Typography.heading,
     fontWeight: '800',
     color: Colors.light.textInverse,
-    lineHeight: 28,
+    lineHeight: LineHeight.heading,
     marginBottom: Spacing.xs,
   },
   subtitle: {
     fontSize: Typography.sub,
     color: Colors.light.backgroundElement,
-    lineHeight: 18,
+    lineHeight: LineHeight.tight,
     marginBottom: Spacing.gap,
-    maxWidth: 280,
   },
   ctaButton: {
     flexDirection: 'row',

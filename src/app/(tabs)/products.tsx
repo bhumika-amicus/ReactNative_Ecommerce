@@ -421,7 +421,7 @@ const styles = StyleSheet.create({
   sortTrigger: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 2,
+    gap: Spacing.xxs,
   },
   sortHighlight: {
     fontSize: Typography.small,

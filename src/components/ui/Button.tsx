@@ -193,7 +193,7 @@ const pressedVariantStyles = StyleSheet.create({
     backgroundColor: Colors.light.backgroundSelected,
   },
   outline: {
-    backgroundColor: 'rgba(8, 102, 233, 0.08)',
+    backgroundColor: Colors.light.primaryTintPressed,
   },
   danger: {
     backgroundColor: Colors.light.dangerPressed,

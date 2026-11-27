@@ -164,9 +164,7 @@ export function FeaturedProductsSection({
 export default FeaturedProductsSection;
 
 const styles = StyleSheet.create({
-  container: {
-    marginBottom: Spacing.four,
-  },
+  container: {},
   header: {
     flexDirection: 'row',
     alignItems: 'center',

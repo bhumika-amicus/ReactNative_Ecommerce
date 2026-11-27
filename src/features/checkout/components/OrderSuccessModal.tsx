@@ -2,7 +2,13 @@ import { Modal, StyleSheet, Text, View } from 'react-native';
 import { CheckCircle2, ShoppingBag } from 'lucide-react-native';
 
 import { Button, Card } from '@/components/ui';
-import { Colors, Radius, Spacing, Typography } from '@/constants/theme';
+import {
+  Colors,
+  LineHeight,
+  Radius,
+  Spacing,
+  Typography,
+} from '@/constants/theme';
 
 export interface OrderSuccessModalProps {
   visible: boolean;
@@ -125,7 +131,7 @@ const styles = StyleSheet.create({
     fontSize: Typography.regular,
     color: Colors.light.textSecondary,
     textAlign: 'center',
-    lineHeight: 22,
+    lineHeight: LineHeight.body,
     marginTop: Spacing.xs,
   },
   modalSummaryBox: {

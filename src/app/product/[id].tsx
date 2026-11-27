@@ -14,7 +14,13 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { AppHeader } from '@/components/layout/AppHeader';
 import { Button, QuantitySelector, StatusMessage } from '@/components/ui';
-import { Colors, Radius, Spacing, Typography } from '@/constants/theme';
+import {
+  Colors,
+  LineHeight,
+  Radius,
+  Spacing,
+  Typography,
+} from '@/constants/theme';
 import { useCart } from '@/context/CartContext';
 import { fetchProductById } from '@/features/products/services/productService';
 import type { Product } from '@/features/products/types/product';
@@ -313,7 +319,7 @@ const styles = StyleSheet.create({
   description: {
     fontSize: Typography.small,
     color: Colors.light.textSecondary,
-    lineHeight: 22,
+    lineHeight: LineHeight.body,
   },
   bottomBar: {
     backgroundColor: Colors.light.surface,

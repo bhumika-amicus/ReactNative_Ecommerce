@@ -4,7 +4,13 @@ import { useRouter } from 'expo-router';
 import { ShoppingBag, Star } from 'lucide-react-native';
 
 import { Button, Card } from '@/components/ui';
-import { Colors, Radius, Spacing, Typography } from '@/constants/theme';
+import {
+  Colors,
+  LineHeight,
+  Radius,
+  Spacing,
+  Typography,
+} from '@/constants/theme';
 import { useCart } from '@/context/CartContext';
 import type { Product } from '@/features/products/types/product';
 
@@ -123,7 +129,7 @@ const styles = StyleSheet.create({
     color: Colors.light.text,
     marginBottom: Spacing.xs,
     minHeight: 36, // Ensures 1-line and 2-line titles occupy identical space for grid symmetry
-    lineHeight: 18,
+    lineHeight: LineHeight.tight,
   },
   floatingRatingBadge: {
     position: 'absolute',
@@ -133,7 +139,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     gap: Spacing.xxs,
     backgroundColor: Colors.light.surface,
-    paddingVertical: 2,
+    paddingVertical: Spacing.xxs,
     paddingHorizontal: Spacing.sm,
     borderRadius: Radius.pill,
     borderWidth: 1,

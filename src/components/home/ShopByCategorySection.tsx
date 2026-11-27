@@ -65,9 +65,7 @@ export function ShopByCategorySection({
 export default ShopByCategorySection;
 
 const styles = StyleSheet.create({
-  container: {
-    marginBottom: Spacing.section,
-  },
+  container: {},
   sectionTitle: {
     fontSize: Typography.subtitle,
     fontWeight: '700',
