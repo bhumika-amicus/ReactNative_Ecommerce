@@ -2,7 +2,7 @@ import { Modal, Pressable, StyleSheet, Text, View } from 'react-native';
 import { Check, X } from 'lucide-react-native';
 
 import { Colors, Radius, Spacing, Typography } from '@/constants/theme';
-import type { ProductSortOption } from '../types/filter';
+import { type ProductSortOption, SORT_OPTIONS } from '../types/filter';
 
 export interface SortModalProps {
   visible: boolean;
@@ -11,16 +11,9 @@ export interface SortModalProps {
   onClose: () => void;
 }
 
-const MODAL_SORT_OPTIONS: { label: string; value: ProductSortOption | null }[] = [
-  { label: 'Recommended', value: null },
-  { label: 'Price: Low to High', value: 'price-asc' },
-  { label: 'Price: High to Low', value: 'price-desc' },
-  { label: 'Top Rated', value: 'rating-desc' },
-];
-
 /**
  * Bottom-sheet style modal for selecting sort order.
- * Matches the 'sorted by Most Relevant ⌵' e-commerce pattern.
+ * Reads shared SORT_OPTIONS so label text always stays synchronized with the catalog screen.
  */
 export function SortModal({
   visible,
@@ -58,7 +51,7 @@ export function SortModal({
 
           {/* Options List */}
           <View style={styles.optionsList}>
-            {MODAL_SORT_OPTIONS.map((option) => {
+            {SORT_OPTIONS.map((option) => {
               const isSelected = activeSort === option.value;
 
               return (

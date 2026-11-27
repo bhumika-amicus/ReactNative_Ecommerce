@@ -9,6 +9,7 @@ import {
   Spacing,
   Typography,
 } from '@/constants/theme';
+import { formatPrice } from '@/utils/format';
 
 export interface OrderSuccessModalProps {
   visible: boolean;
@@ -61,7 +62,7 @@ export function OrderSuccessModal({
             <View style={styles.modalSummaryRow}>
               <Text style={styles.modalSummaryLabel}>Paid Total:</Text>
               <Text style={styles.modalSummaryValue}>
-                ${grandTotal.toFixed(2)}
+                {formatPrice(grandTotal)}
               </Text>
             </View>
             <View style={styles.modalSummaryRow}>

@@ -1,3 +1,7 @@
+export const ALL_CATEGORY = 'All' as const;
+
+export const DEFAULT_SORT_LABEL = 'Recommended' as const;
+
 /**
  * Sorting keys supported by our client-side catalog.
  * Null represents the natural, unsorted API order.
@@ -5,14 +9,35 @@
 export type ProductSortOption = 'price-asc' | 'price-desc' | 'rating-desc';
 
 /**
- * Predefined list of actionable sort choices shown to the user.
- * Using 'as const' lets TypeScript automatically infer exact literal types without extra interfaces.
+ * Exhaustive display labels mapped to each sort option.
  */
-export const SORT_OPTIONS = [
-  { label: 'Price: Low to High', value: 'price-asc' },
-  { label: 'Price: High to Low', value: 'price-desc' },
-  { label: 'Top Rated', value: 'rating-desc' },
-] as const;
+export const SORT_LABELS: Record<ProductSortOption, string> = {
+  'price-asc': 'Price: Low to High',
+  'price-desc': 'Price: High to Low',
+  'rating-desc': 'Top Rated',
+};
+
+export type SortChoice = {
+  label: string;
+  value: ProductSortOption | null;
+};
+
+/**
+ * Shared ordered list of sort options displayed in the Sort Modal.
+ */
+export const SORT_OPTIONS: SortChoice[] = [
+  { label: DEFAULT_SORT_LABEL, value: null },
+  { label: SORT_LABELS['price-asc'], value: 'price-asc' },
+  { label: SORT_LABELS['price-desc'], value: 'price-desc' },
+  { label: SORT_LABELS['rating-desc'], value: 'rating-desc' },
+];
+
+/**
+ * Returns the human-readable label for the currently active sort selection.
+ */
+export function getSortLabel(sortBy: ProductSortOption | null): string {
+  return sortBy ? SORT_LABELS[sortBy] : DEFAULT_SORT_LABEL;
+}
 
 /**
  * Encapsulates the entire combined filter state for the catalog.
@@ -22,4 +47,3 @@ export interface ProductFilterState {
   category: string;
   sortBy: ProductSortOption | null;
 }
-

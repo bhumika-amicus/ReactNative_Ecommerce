@@ -14,6 +14,7 @@ import { AppHeader } from '@/components/layout/AppHeader';
 import { Button, Card, QuantitySelector, StatusMessage } from '@/components/ui';
 import { Colors, Radius, Spacing, Typography } from '@/constants/theme';
 import { type CartItem, useCart } from '@/context/CartContext';
+import { formatPrice } from '@/utils/format';
 
 export default function CartScreen() {
   const router = useRouter();
@@ -63,7 +64,7 @@ export default function CartScreen() {
             </Text>
 
             <View style={styles.itemBottomRow}>
-              <Text style={styles.itemPrice}>${itemSubtotal.toFixed(2)}</Text>
+              <Text style={styles.itemPrice}>{formatPrice(itemSubtotal)}</Text>
 
               <QuantitySelector
                 quantity={item.quantity}
@@ -113,7 +114,7 @@ export default function CartScreen() {
               <Text style={styles.summaryLabel}>
                 Total ({cartCount} {cartCount === 1 ? 'item' : 'items'})
               </Text>
-              <Text style={styles.summaryPrice}>${totalPrice.toFixed(2)}</Text>
+              <Text style={styles.summaryPrice}>{formatPrice(totalPrice)}</Text>
             </View>
 
             <Text style={styles.shippingNotice}>

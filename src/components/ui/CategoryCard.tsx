@@ -64,7 +64,7 @@ const styles = StyleSheet.create({
     fontWeight: '600',
   },
   selectedText: {
-    color: Colors.light.surface,
+    color: Colors.light.textInverse,
   },
   unselectedText: {
     color: Colors.light.textSecondary,

@@ -25,6 +25,7 @@ import { useCart } from '@/context/CartContext';
 import { fetchProductById } from '@/features/products/services/productService';
 import type { Product } from '@/features/products/types/product';
 import { getFriendlyErrorMessage } from '@/services/apiClient';
+import { formatPrice } from '@/utils/format';
 
 export default function ProductDetailScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
@@ -124,7 +125,7 @@ export default function ProductDetailScreen() {
     addToCart(product, quantity);
     Alert.alert(
       'Added to Cart',
-      `Added ${quantity} ${quantity === 1 ? 'item' : 'items'} of "${product.title}" to your cart.\n\nTotal: $${totalPrice.toFixed(2)}`,
+      `Added ${quantity} ${quantity === 1 ? 'item' : 'items'} of "${product.title}" to your cart.\n\nTotal: ${formatPrice(totalPrice)}`,
       [{ text: 'OK' }]
     );
   };
@@ -174,7 +175,7 @@ export default function ProductDetailScreen() {
 
           <View style={styles.priceContainer}>
             <Text style={styles.price}>
-              ${product.price.toFixed(2)}
+              {formatPrice(product.price)}
             </Text>
             <Text style={styles.taxInclusive}>Inclusive of all taxes</Text>
           </View>
@@ -205,7 +206,7 @@ export default function ProductDetailScreen() {
 
         <View style={styles.ctaButtonWrapper}>
           <Button
-            title={`Add • $${totalPrice.toFixed(2)}`}
+            title={`Add • ${formatPrice(totalPrice)}`}
             variant="primary"
             size="md"
             icon={({ color, size }) => (

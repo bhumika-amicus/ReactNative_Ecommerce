@@ -2,7 +2,7 @@ import { useCallback, useMemo, useState } from 'react';
 import { useLocalSearchParams } from 'expo-router';
 
 import type { Product } from '../types/product';
-import type { ProductSortOption } from '../types/filter';
+import { ALL_CATEGORY, type ProductSortOption } from '../types/filter';
 import { filterAndSortProducts } from '../utils/filterProducts';
 
 /**
@@ -21,7 +21,7 @@ export function useProductFilters(products: Product[]) {
   // 1. Filter States (initialized from route params if user navigated with them)
   const [searchQuery, setSearchQuery] = useState<string>(params.search ?? '');
   const [selectedCategory, setSelectedCategory] = useState<string>(
-    params.category ?? 'All'
+    params.category ?? ALL_CATEGORY
   );
   const [sortBy, setSortBy] = useState<ProductSortOption | null>(null);
 
@@ -45,25 +45,20 @@ export function useProductFilters(products: Product[]) {
     }
   }
 
-  // 3. Toggles a sort option on tap (tapping an active sort deselects it back to natural order)
-  const toggleSort = useCallback((option: ProductSortOption) => {
-    setSortBy((prev) => (prev === option ? null : option));
-  }, []);
-
-  // 4. Resets all filters back to the default catalog view
+  // 3. Resets all filters back to the default catalog view
   const resetFilters = useCallback(() => {
     setSearchQuery('');
-    setSelectedCategory('All');
+    setSelectedCategory(ALL_CATEGORY);
     setSortBy(null);
   }, []);
 
-  // 5. Flag indicating whether any non-default filter is currently active
+  // 4. Flag indicating whether any non-default filter is currently active
   const isFiltered =
     searchQuery.trim() !== '' ||
-    selectedCategory !== 'All' ||
+    selectedCategory !== ALL_CATEGORY ||
     sortBy !== null;
 
-  // 6. Memoized filter and sort execution (re-calculates only when dependencies change)
+  // 5. Memoized filter and sort execution (re-calculates only when dependencies change)
   const filteredProducts = useMemo(() => {
     return filterAndSortProducts(products, {
       searchQuery,
@@ -79,7 +74,6 @@ export function useProductFilters(products: Product[]) {
     setSelectedCategory,
     sortBy,
     setSortBy,
-    toggleSort,
     resetFilters,
     isFiltered,
     filteredProducts,

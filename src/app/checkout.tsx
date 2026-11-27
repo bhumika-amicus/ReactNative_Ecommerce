@@ -28,6 +28,7 @@ import {
   SHIPPING_RATES,
 } from '@/features/checkout/types/checkout';
 import { validateCheckoutForm } from '@/features/checkout/utils/validateCheckout';
+import { formatPrice } from '@/utils/format';
 
 const INITIAL_FORM_DATA: CheckoutFormData = {
   fullName: '',
@@ -237,7 +238,7 @@ export default function CheckoutScreen() {
                 Items Subtotal ({cartCount}{' '}
                 {cartCount === 1 ? 'item' : 'items'})
               </Text>
-              <Text style={styles.summaryValue}>${totalPrice.toFixed(2)}</Text>
+              <Text style={styles.summaryValue}>{formatPrice(totalPrice)}</Text>
             </View>
 
             <View style={styles.summaryRow}>
@@ -248,7 +249,7 @@ export default function CheckoutScreen() {
                   shippingCost === 0 && styles.freeShippingText,
                 ]}
               >
-                {shippingCost === 0 ? 'FREE' : `$${shippingCost.toFixed(2)}`}
+                {shippingCost === 0 ? 'FREE' : formatPrice(shippingCost)}
               </Text>
             </View>
 
@@ -256,13 +257,13 @@ export default function CheckoutScreen() {
 
             <View style={styles.summaryRow}>
               <Text style={styles.totalLabel}>Total</Text>
-              <Text style={styles.totalValue}>${grandTotal.toFixed(2)}</Text>
+              <Text style={styles.totalValue}>{formatPrice(grandTotal)}</Text>
             </View>
           </Card>
 
           {/* Place Order CTA */}
           <Button
-            title={`Place Order • $${grandTotal.toFixed(2)}`}
+            title={`Place Order • ${formatPrice(grandTotal)}`}
             variant="primary"
             size="lg"
             onPress={handlePlaceOrder}

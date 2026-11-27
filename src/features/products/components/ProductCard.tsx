@@ -13,6 +13,7 @@ import {
 } from '@/constants/theme';
 import { useCart } from '@/context/CartContext';
 import type { Product } from '@/features/products/types/product';
+import { formatPrice } from '@/utils/format';
 
 type ProductCardProps = {
   product: Product;
@@ -75,7 +76,7 @@ export function ProductCard({ product, style }: ProductCardProps) {
       {/* Zone 2: Independent Action Row (Price + Add Button - Completely decoupled) */}
       <View style={styles.bottomRow}>
         <Text style={styles.totalPrice}>
-          ${product.price.toFixed(2)}
+          {formatPrice(product.price)}
         </Text>
 
         <Button

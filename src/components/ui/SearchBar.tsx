@@ -85,7 +85,6 @@ export function SearchBar({
         returnKeyType="search"
         autoCapitalize="none"
         autoCorrect={false}
-        autoFocus={autoFocus}
         onSubmitEditing={handleSubmit}
         style={styles.input}
         accessibilityRole="search"

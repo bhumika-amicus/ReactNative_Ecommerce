@@ -1,5 +1,5 @@
 import type { Product } from '../types/product';
-import type { ProductFilterState } from '../types/filter';
+import { ALL_CATEGORY, type ProductFilterState } from '../types/filter';
 
 /**
  * Pure, deterministic utility to filter and sort products based on user criteria.
@@ -22,7 +22,7 @@ export function filterAndSortProducts(
   const filtered = products.filter((item) => {
     // Check Category Match (O(1) short-circuit)
     const matchesCategory =
-      category === 'All' ||
+      category === ALL_CATEGORY ||
       item.category.toLowerCase() === category.toLowerCase();
 
     if (!matchesCategory) return false;
