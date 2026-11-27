@@ -13,7 +13,11 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { AppHeader } from '@/components/layout/AppHeader';
 import { Button, Card, QuantitySelector, StatusMessage } from '@/components/ui';
 import { Colors, Radius, Spacing, Typography } from '@/constants/theme';
-import { type CartItem, useCart } from '@/context/CartContext';
+import {
+  type CartItem,
+  MAX_CART_ITEM_QUANTITY,
+  useCart,
+} from '@/context/CartContext';
 import { formatPrice } from '@/utils/format';
 
 export default function CartScreen() {
@@ -75,7 +79,7 @@ export default function CartScreen() {
                   updateQuantity(item.product.id, item.quantity - 1)
                 }
                 min={1}
-                max={99}
+                max={MAX_CART_ITEM_QUANTITY}
               />
             </View>
           </View>

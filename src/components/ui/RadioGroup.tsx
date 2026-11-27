@@ -8,7 +8,6 @@ export interface RadioOption<T extends string = string> {
   title: string;
   subtitle?: string;
   price?: string;
-  badge?: string;
 }
 
 export interface RadioGroupProps<T extends string = string> {
@@ -67,18 +66,11 @@ export function RadioGroup<T extends string = string>({
 
               {/* Title & Subtitle */}
               <View style={styles.infoContainer}>
-                <View style={styles.titleRow}>
-                  <Text
-                    style={[styles.title, isSelected && styles.titleSelected]}
-                  >
-                    {option.title}
-                  </Text>
-                  {option.badge && (
-                    <View style={styles.badge}>
-                      <Text style={styles.badgeText}>{option.badge}</Text>
-                    </View>
-                  )}
-                </View>
+                <Text
+                  style={[styles.title, isSelected && styles.titleSelected]}
+                >
+                  {option.title}
+                </Text>
 
                 {option.subtitle && (
                   <Text style={styles.subtitle}>{option.subtitle}</Text>
@@ -165,11 +157,6 @@ const styles = StyleSheet.create({
     flex: 1,
     gap: Spacing.xxs,
   },
-  titleRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: Spacing.two,
-  },
   title: {
     fontSize: Typography.regular,
     fontWeight: '500',
@@ -178,17 +165,6 @@ const styles = StyleSheet.create({
   titleSelected: {
     fontWeight: '700',
     color: Colors.light.text,
-  },
-  badge: {
-    backgroundColor: Colors.light.primary,
-    paddingHorizontal: Spacing.two,
-    paddingVertical: Spacing.xxs,
-    borderRadius: Radius.small,
-  },
-  badgeText: {
-    fontSize: Typography.micro,
-    fontWeight: '700',
-    color: Colors.light.textInverse,
   },
   subtitle: {
     fontSize: Typography.caption,

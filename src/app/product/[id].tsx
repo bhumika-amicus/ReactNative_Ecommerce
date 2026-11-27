@@ -21,7 +21,7 @@ import {
   Spacing,
   Typography,
 } from '@/constants/theme';
-import { useCart } from '@/context/CartContext';
+import { MAX_CART_ITEM_QUANTITY, useCart } from '@/context/CartContext';
 import { fetchProductById } from '@/features/products/services/productService';
 import type { Product } from '@/features/products/types/product';
 import { getFriendlyErrorMessage } from '@/services/apiClient';
@@ -197,10 +197,12 @@ export default function ProductDetailScreen() {
           <Text style={styles.stepperLabel}>Qty:</Text>
           <QuantitySelector
             quantity={quantity}
-            onIncrease={() => setQuantity((q) => Math.min(10, q + 1))}
+            onIncrease={() =>
+              setQuantity((q) => Math.min(MAX_CART_ITEM_QUANTITY, q + 1))
+            }
             onDecrease={() => setQuantity((q) => Math.max(1, q - 1))}
             min={1}
-            max={10}
+            max={MAX_CART_ITEM_QUANTITY}
           />
         </View>
 

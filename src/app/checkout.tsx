@@ -1,5 +1,6 @@
 import { type ComponentRef, useRef, useState } from 'react';
 import {
+  Keyboard,
   KeyboardAvoidingView,
   Platform,
   ScrollView,
@@ -17,6 +18,7 @@ import {
   Card,
   InputField,
   RadioGroup,
+  StatusMessage,
 } from '@/components/ui';
 import { Colors, Spacing, Typography } from '@/constants/theme';
 import { useCart } from '@/context/CartContext';
@@ -27,7 +29,12 @@ import {
   SHIPPING_OPTIONS,
   SHIPPING_RATES,
 } from '@/features/checkout/types/checkout';
-import { validateCheckoutForm } from '@/features/checkout/utils/validateCheckout';
+import {
+  type CheckoutTextField,
+  trimCheckoutFormData,
+  validateCheckoutField,
+  validateCheckoutForm,
+} from '@/features/checkout/utils/validateCheckout';
 import { formatPrice } from '@/utils/format';
 
 const INITIAL_FORM_DATA: CheckoutFormData = {
@@ -47,10 +54,12 @@ export default function CheckoutScreen() {
   // 1. Consolidated Form & Validation State
   const [formData, setFormData] = useState<CheckoutFormData>(INITIAL_FORM_DATA);
   const [errors, setErrors] = useState<FormErrors>({});
+  const [hasAttemptedSubmit, setHasAttemptedSubmit] = useState(false);
   const [orderConfirmed, setOrderConfirmed] = useState(false);
   const [confirmedOrderId, setConfirmedOrderId] = useState('');
+  const [confirmedTotal, setConfirmedTotal] = useState(0);
 
-  // 2. Local Input Refs for Fast Mobile Keyboard Next-Chaining (Zero Prop-Drilling)
+  // 2. Local Input Refs for Fast Mobile Keyboard Next-Chaining
   const emailRef = useRef<ComponentRef<typeof TextInput>>(null);
   const addressRef = useRef<ComponentRef<typeof TextInput>>(null);
   const cityRef = useRef<ComponentRef<typeof TextInput>>(null);
@@ -65,7 +74,7 @@ export default function CheckoutScreen() {
     (o) => o.value === formData.shippingMethod
   );
 
-  // 4. Unified Field Updater (Updates State + Clears Field Error Automatically)
+  // 4. Unified Field Updater, Gentle onBlur Validator & Binding Helper
   const updateField = <K extends keyof CheckoutFormData>(
     field: K,
     value: CheckoutFormData[K]
@@ -76,17 +85,40 @@ export default function CheckoutScreen() {
     }
   };
 
+  const handleFieldBlur = (field: CheckoutTextField) => {
+    const value = formData[field];
+    // Validate on blur if user typed something, or once they attempted submit
+    if (!value.trim() && !hasAttemptedSubmit) return;
+
+    const fieldError = validateCheckoutField(field, value);
+    setErrors((prev) => ({ ...prev, [field]: fieldError }));
+  };
+
+  const bindField = (field: CheckoutTextField) => ({
+    value: formData[field],
+    onChangeText: (text: string) => updateField(field, text),
+    onBlur: () => handleFieldBlur(field),
+    onClear: () => updateField(field, ''),
+    error: errors[field],
+    required: true,
+  });
+
   // 5. Submit Order Handler
   const handlePlaceOrder = () => {
-    const validationErrors = validateCheckoutForm(formData);
+    Keyboard.dismiss();
+    const trimmedData = trimCheckoutFormData(formData);
+    const validationErrors = validateCheckoutForm(trimmedData);
 
     if (Object.keys(validationErrors).length > 0) {
+      setHasAttemptedSubmit(true);
       setErrors(validationErrors);
       scrollRef.current?.scrollTo({ y: 0, animated: true });
       return;
     }
 
+    setFormData(trimmedData);
     const randomId = `#TRD-${Math.floor(10000 + Math.random() * 90000)}`;
+    setConfirmedTotal(grandTotal);
     setConfirmedOrderId(randomId);
     setOrderConfirmed(true);
     clearCart();
@@ -96,6 +128,22 @@ export default function CheckoutScreen() {
     setOrderConfirmed(false);
     router.replace('/(tabs)/products');
   };
+
+  if (cartCount === 0 && !orderConfirmed) {
+    return (
+      <SafeAreaView style={styles.safeArea} edges={['top', 'bottom']}>
+        <AppHeader title="Checkout" showBack />
+        <StatusMessage
+          variant="empty"
+          title="Your Cart is Empty"
+          message="Add items to your cart before proceeding to checkout."
+          actionLabel="Browse Products"
+          onAction={() => router.replace('/(tabs)/products')}
+          style={styles.keyboardView}
+        />
+      </SafeAreaView>
+    );
+  }
 
   return (
     <SafeAreaView style={styles.safeArea} edges={['top', 'bottom']}>
@@ -123,11 +171,7 @@ export default function CheckoutScreen() {
             <InputField
               label="Full Name"
               placeholder="e.g. Bhumika Deshmukh"
-              value={formData.fullName}
-              onChangeText={(text) => updateField('fullName', text)}
-              onClear={() => updateField('fullName', '')}
-              error={errors.fullName}
-              required
+              {...bindField('fullName')}
               autoCapitalize="words"
               returnKeyType="next"
               onSubmitEditing={() => emailRef.current?.focus()}
@@ -137,11 +181,7 @@ export default function CheckoutScreen() {
               ref={emailRef}
               label="Email Address"
               placeholder="e.g. bhumika@example.com"
-              value={formData.email}
-              onChangeText={(text) => updateField('email', text)}
-              onClear={() => updateField('email', '')}
-              error={errors.email}
-              required
+              {...bindField('email')}
               keyboardType="email-address"
               autoCapitalize="none"
               autoCorrect={false}
@@ -153,11 +193,7 @@ export default function CheckoutScreen() {
               ref={addressRef}
               label="Street Address"
               placeholder="e.g. 123 Park Avenue, Apt 4B"
-              value={formData.address}
-              onChangeText={(text) => updateField('address', text)}
-              onClear={() => updateField('address', '')}
-              error={errors.address}
-              required
+              {...bindField('address')}
               autoCapitalize="words"
               returnKeyType="next"
               onSubmitEditing={() => cityRef.current?.focus()}
@@ -169,11 +205,7 @@ export default function CheckoutScreen() {
                   ref={cityRef}
                   label="City"
                   placeholder="e.g. Mumbai"
-                  value={formData.city}
-                  onChangeText={(text) => updateField('city', text)}
-                  onClear={() => updateField('city', '')}
-                  error={errors.city}
-                  required
+                  {...bindField('city')}
                   autoCapitalize="words"
                   returnKeyType="next"
                   onSubmitEditing={() => postalCodeRef.current?.focus()}
@@ -185,12 +217,9 @@ export default function CheckoutScreen() {
                   ref={postalCodeRef}
                   label="Postal / ZIP Code"
                   placeholder="e.g. 400001"
-                  value={formData.postalCode}
-                  onChangeText={(text) => updateField('postalCode', text)}
-                  onClear={() => updateField('postalCode', '')}
-                  error={errors.postalCode}
-                  required
+                  {...bindField('postalCode')}
                   keyboardType="numeric"
+                  maxLength={10}
                   returnKeyType="next"
                   onSubmitEditing={() => phoneRef.current?.focus()}
                 />
@@ -201,13 +230,11 @@ export default function CheckoutScreen() {
               ref={phoneRef}
               label="Phone Number"
               placeholder="e.g. 9876543210"
-              value={formData.phone}
-              onChangeText={(text) => updateField('phone', text)}
-              onClear={() => updateField('phone', '')}
-              error={errors.phone}
-              required
+              {...bindField('phone')}
               keyboardType="phone-pad"
+              maxLength={18}
               returnKeyType="done"
+              onSubmitEditing={() => Keyboard.dismiss()}
             />
           </Card>
 
@@ -281,7 +308,7 @@ export default function CheckoutScreen() {
         city={formData.city}
         postalCode={formData.postalCode}
         shippingTitle={selectedShippingOption?.title ?? 'Standard Delivery'}
-        grandTotal={grandTotal}
+        grandTotal={confirmedTotal}
         onDismiss={handleFinishShopping}
       />
     </SafeAreaView>

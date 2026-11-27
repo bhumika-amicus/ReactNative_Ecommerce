@@ -23,6 +23,7 @@ export default function ProfileScreen() {
       <AppHeader title="My Account" />
 
       <ScrollView
+        style={styles.scrollView}
         contentContainerStyle={styles.scrollContent}
         showsVerticalScrollIndicator={false}
       >
@@ -103,6 +104,10 @@ const styles = StyleSheet.create({
   safeArea: {
     flex: 1,
     backgroundColor: Colors.light.surface,
+  },
+  scrollView: {
+    flex: 1,
+    backgroundColor: Colors.light.background,
   },
   scrollContent: {
     padding: Spacing.three,

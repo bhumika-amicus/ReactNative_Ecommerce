@@ -9,6 +9,8 @@ import {
 
 import type { Product } from '@/features/products/types/product';
 
+export const MAX_CART_ITEM_QUANTITY = 99;
+
 export type CartItem = {
   product: Product;
   quantity: number;
@@ -39,7 +41,7 @@ export function CartProvider({ children }: PropsWithChildren) {
     return items.reduce((sum, item) => sum + item.product.price * item.quantity, 0);
   }, [items]);
 
-  // Immutability Pattern: Add or increment quantity
+  // Immutability Pattern: Add or increment quantity (capped at MAX_CART_ITEM_QUANTITY)
   const addToCart = useCallback((product: Product, quantity: number = 1) => {
     setItems((prev) => {
       const existingIndex = prev.findIndex((item) => item.product.id === product.id);
@@ -47,12 +49,21 @@ export function CartProvider({ children }: PropsWithChildren) {
       if (existingIndex > -1) {
         return prev.map((item, index) =>
           index === existingIndex
-            ? { ...item, quantity: item.quantity + quantity }
+            ? {
+                ...item,
+                quantity: Math.min(
+                  MAX_CART_ITEM_QUANTITY,
+                  item.quantity + quantity
+                ),
+              }
             : item
         );
       }
 
-      return [...prev, { product, quantity }];
+      return [
+        ...prev,
+        { product, quantity: Math.min(MAX_CART_ITEM_QUANTITY, quantity) },
+      ];
     });
   }, []);
 
@@ -61,16 +72,19 @@ export function CartProvider({ children }: PropsWithChildren) {
     setItems((prev) => prev.filter((item) => item.product.id !== productId));
   }, []);
 
-  // Immutability Pattern: Update specific item quantity
+  // Immutability Pattern: Update specific item quantity (capped at MAX_CART_ITEM_QUANTITY)
   const updateQuantity = useCallback((productId: string, quantity: number) => {
     if (quantity <= 0) {
       removeFromCart(productId);
       return;
     }
 
+    const clampedQuantity = Math.min(MAX_CART_ITEM_QUANTITY, quantity);
     setItems((prev) =>
       prev.map((item) =>
-        item.product.id === productId ? { ...item, quantity } : item
+        item.product.id === productId
+          ? { ...item, quantity: clampedQuantity }
+          : item
       )
     );
   }, [removeFromCart]);
