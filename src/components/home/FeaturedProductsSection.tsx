@@ -8,12 +8,28 @@ import {
   View,
 } from 'react-native';
 import { useRouter } from 'expo-router';
-import { AlertCircle, ArrowRight, RotateCcw } from 'lucide-react-native';
+import { ArrowRight } from 'lucide-react-native';
 
-import { Colors, Radius, Spacing, Typography } from '@/constants/theme';
+import { StatusMessage } from '@/components/ui';
+import { Colors, Spacing, Typography } from '@/constants/theme';
 import { ProductCard } from '@/features/products/components/ProductCard';
 import { fetchProducts } from '@/features/products/services/productService';
 import type { Product } from '@/features/products/types/product';
+import { getFriendlyErrorMessage } from '@/services/apiClient';
+
+const FEATURED_LIMIT = 6;
+const TOP_RATING_THRESHOLD = 4.0;
+
+/**
+ * Fetches catalog products and selects the top-rated featured subset.
+ */
+async function fetchFeaturedProducts(signal?: AbortSignal): Promise<Product[]> {
+  const data = await fetchProducts(signal);
+  const topRated = data
+    .filter((p) => p.rating >= TOP_RATING_THRESHOLD)
+    .slice(0, FEATURED_LIMIT);
+  return topRated.length > 0 ? topRated : data.slice(0, FEATURED_LIMIT);
+}
 
 type FeaturedProductsSectionProps = {
   refreshTrigger?: number;
@@ -30,26 +46,25 @@ export function FeaturedProductsSection({
 
   /**
    * Initial Mount & Home Refresh Lifecycle:
-   * Avoids synchronous setState inside effect body to eliminate cascading render warnings.
+   * Uses a local async runner with AbortController to avoid cascading setState in effects.
    */
   useEffect(() => {
     const controller = new AbortController();
 
     async function loadData() {
       try {
-        const data = await fetchProducts(controller.signal);
-        const topRated = data.filter((p) => p.rating >= 4.0).slice(0, 6);
-        setFeatured(topRated.length > 0 ? topRated : data.slice(0, 6));
+        const items = await fetchFeaturedProducts(controller.signal);
+        setFeatured(items);
         setError(null);
       } catch (err: unknown) {
         if (err instanceof Error && err.name === 'AbortError') return;
-        setError('Unable to load featured products');
+        setError(getFriendlyErrorMessage(err));
       } finally {
         setLoading(false);
       }
     }
 
-    loadData();
+    void loadData();
 
     return () => {
       controller.abort();
@@ -63,13 +78,12 @@ export function FeaturedProductsSection({
     setLoading(true);
     setError(null);
     try {
-      const data = await fetchProducts();
-      const topRated = data.filter((p) => p.rating >= 4.0).slice(0, 6);
-      setFeatured(topRated.length > 0 ? topRated : data.slice(0, 6));
+      const items = await fetchFeaturedProducts();
+      setFeatured(items);
       setError(null);
     } catch (err: unknown) {
       if (err instanceof Error && err.name === 'AbortError') return;
-      setError('Unable to load featured products');
+      setError(getFriendlyErrorMessage(err));
     } finally {
       setLoading(false);
     }
@@ -102,18 +116,13 @@ export function FeaturedProductsSection({
         </View>
       ) : error && featured.length === 0 ? (
         /* State B: Graceful Inline Retry (Never leave an awkward blank void on Home) */
-        <View style={styles.errorContainer}>
-          <AlertCircle size={18} color={Colors.light.danger} />
-          <Text style={styles.errorText}>{error}</Text>
-          <Pressable
-            onPress={handleRetry}
-            style={styles.inlineRetryBtn}
-            accessibilityRole="button"
-          >
-            <RotateCcw size={13} color={Colors.light.primary} />
-            <Text style={styles.inlineRetryText}>Retry</Text>
-          </Pressable>
-        </View>
+        <StatusMessage
+          variant="error"
+          compact
+          message={error}
+          actionLabel="Retry"
+          onAction={handleRetry}
+        />
       ) : (
         /* State C: Horizontal Carousel */
         <ScrollView
@@ -179,35 +188,5 @@ const styles = StyleSheet.create({
     height: 180,
     alignItems: 'center',
     justifyContent: 'center',
-  },
-  errorContainer: {
-    height: 100,
-    backgroundColor: Colors.light.surface,
-    borderRadius: Radius.card,
-    borderWidth: 1,
-    borderColor: Colors.light.border,
-    alignItems: 'center',
-    justifyContent: 'center',
-    gap: Spacing.xs,
-    padding: Spacing.two,
-  },
-  errorText: {
-    fontSize: Typography.caption,
-    color: Colors.light.textSecondary,
-  },
-  inlineRetryBtn: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 4,
-    backgroundColor: Colors.light.backgroundElement,
-    paddingVertical: 5,
-    paddingHorizontal: Spacing.two,
-    borderRadius: Radius.pill,
-    marginTop: 2,
-  },
-  inlineRetryText: {
-    fontSize: Typography.caption,
-    fontWeight: '700',
-    color: Colors.light.primary,
   },
 });

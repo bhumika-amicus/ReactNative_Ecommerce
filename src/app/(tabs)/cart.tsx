@@ -11,7 +11,7 @@ import {
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { AppHeader } from '@/components/layout/AppHeader';
-import { Button, Card, EmptyState, QuantitySelector } from '@/components/ui';
+import { Button, Card, QuantitySelector, StatusMessage } from '@/components/ui';
 import { Colors, Radius, Spacing, Typography } from '@/constants/theme';
 import { type CartItem, useCart } from '@/context/CartContext';
 
@@ -89,7 +89,8 @@ export default function CartScreen() {
 
       {items.length === 0 ? (
         <View style={styles.emptyContainer}>
-          <EmptyState
+          <StatusMessage
+            variant="empty"
             title="Your Cart is Empty"
             message="Looks like you haven't added anything to your cart yet. Explore our latest products and find something you love!"
             actionLabel="Start Shopping"

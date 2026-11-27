@@ -1,5 +1,5 @@
 import { useLocalSearchParams } from 'expo-router';
-import { AlertCircle, ChevronDown, X } from 'lucide-react-native';
+import { ChevronDown, X } from 'lucide-react-native';
 import {
   ComponentRef,
   useCallback,
@@ -20,10 +20,9 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { AppHeader } from '@/components/layout/AppHeader';
 import {
-  Button,
   CategoryCard,
-  EmptyState,
   SearchBar,
+  StatusMessage,
 } from '@/components/ui';
 import { Colors, Radius, Spacing, Typography } from '@/constants/theme';
 import { ProductGrid } from '@/features/products/components/ProductGrid';
@@ -206,23 +205,17 @@ export default function ProductsScreen() {
     return (
       <SafeAreaView style={styles.safeArea} edges={['top']}>
         <AppHeader title="All Products" showBack />
-        <View style={styles.centeredContainer}>
-          <View style={styles.errorIconCircle}>
-            <AlertCircle size={36} color={Colors.light.danger} />
-          </View>
-          <Text style={styles.errorTitle}>Something went wrong</Text>
-          <Text style={styles.errorMessage}>{error}</Text>
-          <Button
-            title="Try Again"
-            variant="primary"
-            size="md"
-            onPress={() => {
-              setLoading(true);
-              handleReload(false);
-            }}
-            style={styles.retryButton}
-          />
-        </View>
+        <StatusMessage
+          variant="error"
+          title="Something went wrong"
+          message={error}
+          actionLabel="Try Again"
+          onAction={() => {
+            setLoading(true);
+            handleReload(false);
+          }}
+          style={styles.centeredContainer}
+        />
       </SafeAreaView>
     );
   }
@@ -336,17 +329,18 @@ export default function ProductsScreen() {
             isLoadingMore={loadingMore}
             hasMore={hasMore}
             ListEmptyComponent={
-              <EmptyState
+              <StatusMessage
+                variant="empty"
                 title="No products found"
                 message={
                   searchQuery.trim()
-                    ? `No products matching "${searchQuery}"${
-                        selectedCategory !== 'All'
-                          ? ` in ${selectedCategory}`
-                          : ''
-                      }.`
+                    ? `No products matching "${searchQuery}"${selectedCategory !== 'All'
+                      ? ` in ${selectedCategory}`
+                      : ''
+                    }.`
                     : `No products available in ${selectedCategory}.`
                 }
+                actionLabel="Reset All Filters"
                 onAction={handleResetFilters}
               />
             }
@@ -382,40 +376,6 @@ const styles = StyleSheet.create({
   centeredContainer: {
     flex: 1,
     backgroundColor: Colors.light.background,
-    alignItems: 'center',
-    justifyContent: 'center',
-    paddingHorizontal: Spacing.four,
-  },
-  loadingText: {
-    marginTop: Spacing.gap,
-    fontSize: Typography.small,
-    color: Colors.light.textSecondary,
-    fontWeight: '500',
-  },
-  errorIconCircle: {
-    width: 68,
-    height: 68,
-    borderRadius: Radius.pill,
-    backgroundColor: Colors.light.backgroundElement,
-    alignItems: 'center',
-    justifyContent: 'center',
-    marginBottom: Spacing.gap,
-  },
-  errorTitle: {
-    fontSize: Typography.subtitle,
-    fontWeight: '700',
-    color: Colors.light.text,
-    marginBottom: Spacing.xs,
-  },
-  errorMessage: {
-    fontSize: Typography.small,
-    color: Colors.light.textSecondary,
-    textAlign: 'center',
-    lineHeight: 20,
-    marginBottom: Spacing.three,
-  },
-  retryButton: {
-    paddingHorizontal: Spacing.four,
   },
   categoriesWrapper: {
     marginBottom: Spacing.two,

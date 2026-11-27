@@ -7,10 +7,14 @@ import { useCart } from '@/context/CartContext';
 export default function TabLayout() {
   const { cartCount } = useCart();
 
+  const badgeText =
+    cartCount > 0 ? (cartCount > 99 ? '99+' : cartCount) : undefined;
+
   return (
     <Tabs
       screenOptions={{
         headerShown: false,
+        tabBarHideOnKeyboard: true,
         tabBarActiveTintColor: Colors.light.primary,
         tabBarInactiveTintColor: Colors.light.textSecondary,
         tabBarStyle: {
@@ -27,34 +31,42 @@ export default function TabLayout() {
         name="index"
         options={{
           title: 'Home',
-          tabBarIcon: ({ color, size }) => <Home size={size} color={color} />,
+          tabBarIcon: ({ color, size, focused }) => (
+            <Home size={size} color={color} strokeWidth={focused ? 2.4 : 1.9} />
+          ),
         }}
       />
       <Tabs.Screen
         name="products"
         options={{
           title: 'Shop',
-          tabBarIcon: ({ color, size }) => <ShoppingBag size={size} color={color} />,
+          tabBarIcon: ({ color, size, focused }) => (
+            <ShoppingBag size={size} color={color} strokeWidth={focused ? 2.4 : 1.9} />
+          ),
         }}
       />
       <Tabs.Screen
         name="cart"
         options={{
           title: 'Cart',
-          tabBarBadge: cartCount > 0 ? cartCount : undefined,
+          tabBarBadge: badgeText,
           tabBarBadgeStyle: {
             backgroundColor: Colors.light.danger,
             color: Colors.light.textInverse,
             fontSize: Typography.micro,
           },
-          tabBarIcon: ({ color, size }) => <ShoppingCart size={size} color={color} />,
+          tabBarIcon: ({ color, size, focused }) => (
+            <ShoppingCart size={size} color={color} strokeWidth={focused ? 2.4 : 1.9} />
+          ),
         }}
       />
       <Tabs.Screen
         name="profile"
         options={{
           title: 'Profile',
-          tabBarIcon: ({ color, size }) => <User size={size} color={color} />,
+          tabBarIcon: ({ color, size, focused }) => (
+            <User size={size} color={color} strokeWidth={focused ? 2.4 : 1.9} />
+          ),
         }}
       />
     </Tabs>

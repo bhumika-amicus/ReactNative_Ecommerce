@@ -1,6 +1,6 @@
 import { Image } from 'expo-image';
 import { useLocalSearchParams } from 'expo-router';
-import { AlertCircle, ShoppingBag, Star } from 'lucide-react-native';
+import { ShoppingBag, Star } from 'lucide-react-native';
 import { useCallback, useEffect, useState } from 'react';
 import {
   ActivityIndicator,
@@ -13,7 +13,7 @@ import {
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { AppHeader } from '@/components/layout/AppHeader';
-import { Button, QuantitySelector } from '@/components/ui';
+import { Button, QuantitySelector, StatusMessage } from '@/components/ui';
 import { Colors, Radius, Spacing, Typography } from '@/constants/theme';
 import { useCart } from '@/context/CartContext';
 import { fetchProductById } from '@/features/products/services/productService';
@@ -98,24 +98,16 @@ export default function ProductDetailScreen() {
     return (
       <SafeAreaView style={styles.safeArea} edges={['top']}>
         <AppHeader title="Product Details" showBack showCart />
-        <View style={styles.centeredContainer}>
-          <View style={styles.errorIconCircle}>
-            <AlertCircle size={36} color={Colors.light.danger} />
-          </View>
-          <Text style={styles.errorTitle}>
-            {isNotFound ? 'Product Not Found' : 'Something went wrong'}
-          </Text>
-          <Text style={styles.errorMessage}>
-            {error ?? "We couldn't load the product you're looking for."}
-          </Text>
-          <Button
-            title="Try Again"
-            variant="primary"
-            size="md"
-            onPress={handleRetry}
-            style={styles.retryButton}
-          />
-        </View>
+        <StatusMessage
+          variant="error"
+          title={isNotFound ? 'Product Not Found' : 'Something went wrong'}
+          message={
+            error ?? "We couldn't load the product you're looking for."
+          }
+          actionLabel="Try Again"
+          onAction={handleRetry}
+          style={styles.centeredContainer}
+        />
       </SafeAreaView>
     );
   }
@@ -359,30 +351,5 @@ const styles = StyleSheet.create({
     fontSize: Typography.small,
     color: Colors.light.textSecondary,
     fontWeight: '500',
-  },
-  errorIconCircle: {
-    width: 68,
-    height: 68,
-    borderRadius: Radius.pill,
-    backgroundColor: Colors.light.backgroundElement,
-    alignItems: 'center',
-    justifyContent: 'center',
-    marginBottom: Spacing.gap,
-  },
-  errorTitle: {
-    fontSize: Typography.subtitle,
-    fontWeight: '700',
-    color: Colors.light.text,
-    marginBottom: Spacing.xs,
-  },
-  errorMessage: {
-    fontSize: Typography.small,
-    color: Colors.light.textSecondary,
-    textAlign: 'center',
-    lineHeight: 20,
-  },
-  retryButton: {
-    marginTop: Spacing.three,
-    paddingHorizontal: Spacing.four,
   },
 });
