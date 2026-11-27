@@ -20,16 +20,16 @@ export default function HomeScreen() {
 
   /**
    * Home Screen Pull-to-Refresh:
-   * Increments refreshTrigger to notify child widgets (like FeaturedProductsSection)
-   * to reload fresh data from the API cleanly.
+   * Increments refreshTrigger to notify child widgets (FeaturedProductsSection)
+   * to reload fresh data, and clears the spinner when the real request finishes.
    */
   const onRefresh = useCallback(() => {
     setRefreshing(true);
     setRefreshTrigger((prev) => prev + 1);
-    // Smoothly dismiss the pull-to-refresh spinner
-    setTimeout(() => {
-      setRefreshing(false);
-    }, 800);
+  }, []);
+
+  const handleRefreshComplete = useCallback(() => {
+    setRefreshing(false);
   }, []);
 
   return (
@@ -56,7 +56,10 @@ export default function HomeScreen() {
         <HeroBanner />
 
         {/* Section 2: Featured Products (Live API items with inline retry) */}
-        <FeaturedProductsSection refreshTrigger={refreshTrigger} />
+        <FeaturedProductsSection
+          refreshTrigger={refreshTrigger}
+          onRefreshComplete={handleRefreshComplete}
+        />
 
         {/* Section 3: Shop by Category (Interactive filter navigation) */}
         <ShopByCategorySection />

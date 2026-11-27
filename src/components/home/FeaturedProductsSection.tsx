@@ -1,6 +1,7 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import {
   ActivityIndicator,
+  Alert,
   Pressable,
   ScrollView,
   StyleSheet,
@@ -33,16 +34,19 @@ async function fetchFeaturedProducts(signal?: AbortSignal): Promise<Product[]> {
 
 type FeaturedProductsSectionProps = {
   refreshTrigger?: number;
+  onRefreshComplete?: () => void;
 };
 
 export function FeaturedProductsSection({
-  refreshTrigger,
+  refreshTrigger = 0,
+  onRefreshComplete,
 }: FeaturedProductsSectionProps) {
   const router = useRouter();
 
   const [featured, setFeatured] = useState<Product[]>([]);
   const [loading, setLoading] = useState<boolean>(true);
   const [error, setError] = useState<string | null>(null);
+  const hasDataRef = useRef<boolean>(false);
 
   /**
    * Initial Mount & Home Refresh Lifecycle:
@@ -50,17 +54,30 @@ export function FeaturedProductsSection({
    */
   useEffect(() => {
     const controller = new AbortController();
+    const isPullToRefresh = refreshTrigger > 0;
 
     async function loadData() {
       try {
         const items = await fetchFeaturedProducts(controller.signal);
+        hasDataRef.current = items.length > 0;
         setFeatured(items);
         setError(null);
       } catch (err: unknown) {
         if (err instanceof Error && err.name === 'AbortError') return;
-        setError(getFriendlyErrorMessage(err));
+
+        const message = getFriendlyErrorMessage(err);
+        if (isPullToRefresh && hasDataRef.current) {
+          Alert.alert('Refresh Failed', message);
+        } else {
+          setError(message);
+        }
       } finally {
-        setLoading(false);
+        if (!controller.signal.aborted) {
+          setLoading(false);
+          if (isPullToRefresh) {
+            onRefreshComplete?.();
+          }
+        }
       }
     }
 
@@ -69,7 +86,7 @@ export function FeaturedProductsSection({
     return () => {
       controller.abort();
     };
-  }, [refreshTrigger]);
+  }, [refreshTrigger, onRefreshComplete]);
 
   /**
    * User-triggered inline retry handler
@@ -79,6 +96,7 @@ export function FeaturedProductsSection({
     setError(null);
     try {
       const items = await fetchFeaturedProducts();
+      hasDataRef.current = items.length > 0;
       setFeatured(items);
       setError(null);
     } catch (err: unknown) {
