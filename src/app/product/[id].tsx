@@ -10,9 +10,8 @@ import {
   Text,
   View,
 } from 'react-native';
-import { SafeAreaView } from 'react-native-safe-area-context';
 
-import { AppHeader } from '@/components/layout/AppHeader';
+import { ScreenLayout } from '@/components/layout/ScreenLayout';
 import { Button, QuantitySelector, StatusMessage } from '@/components/ui';
 import {
   Colors,
@@ -50,13 +49,12 @@ export default function ProductDetailScreen() {
   // ─── STATE A: Initial Loading ────────────────────────────────────
   if (loading) {
     return (
-      <SafeAreaView style={styles.safeArea} edges={['top']}>
-        <AppHeader title="Product Details" showBack showCart />
+      <ScreenLayout title="Product Details" showBack showCart>
         <View style={styles.centeredContainer}>
           <ActivityIndicator size="large" color={Colors.light.primary} />
           <Text style={styles.loadingText}>Fetching product details...</Text>
         </View>
-      </SafeAreaView>
+      </ScreenLayout>
     );
   }
 
@@ -66,8 +64,7 @@ export default function ProductDetailScreen() {
       error?.toLowerCase().includes('not find') || error?.includes('404');
 
     return (
-      <SafeAreaView style={styles.safeArea} edges={['top']}>
-        <AppHeader title="Product Details" showBack showCart />
+      <ScreenLayout title="Product Details" showBack showCart>
         <StatusMessage
           variant="error"
           title={isNotFound ? 'Product Not Found' : 'Something went wrong'}
@@ -78,7 +75,7 @@ export default function ProductDetailScreen() {
           onAction={handleRetry}
           style={styles.centeredContainer}
         />
-      </SafeAreaView>
+      </ScreenLayout>
     );
   }
 
@@ -95,9 +92,12 @@ export default function ProductDetailScreen() {
 
   // ─── STATE C: Success State with Full Details ────────────────────
   return (
-    <SafeAreaView style={styles.safeArea} edges={['top', 'bottom']}>
-      {/* 1. Header with Back Button (Clean, stable title across states) */}
-      <AppHeader title="Product Details" showBack showCart />
+    <ScreenLayout
+      title="Product Details"
+      showBack
+      showCart
+      edges={['top', 'bottom']}
+    >
 
       {/* 2. Scrollable Product Details */}
       <ScrollView
@@ -181,15 +181,11 @@ export default function ProductDetailScreen() {
           />
         </View>
       </View>
-    </SafeAreaView>
+    </ScreenLayout>
   );
 }
 
 const styles = StyleSheet.create({
-  safeArea: {
-    flex: 1,
-    backgroundColor: Colors.light.surface,
-  },
   scrollView: {
     flex: 1,
     backgroundColor: Colors.light.background,

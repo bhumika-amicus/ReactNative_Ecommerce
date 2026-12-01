@@ -9,10 +9,9 @@ import {
   TextInput,
   View,
 } from 'react-native';
-import { SafeAreaView } from 'react-native-safe-area-context';
 import { useRouter } from 'expo-router';
 
-import { AppHeader } from '@/components/layout/AppHeader';
+import { ScreenLayout } from '@/components/layout/ScreenLayout';
 import {
   Button,
   Card,
@@ -131,8 +130,7 @@ export default function CheckoutScreen() {
 
   if (cartCount === 0 && !orderConfirmed) {
     return (
-      <SafeAreaView style={styles.safeArea} edges={['top', 'bottom']}>
-        <AppHeader title="Checkout" showBack />
+      <ScreenLayout title="Checkout" showBack edges={['top', 'bottom']}>
         <StatusMessage
           variant="empty"
           title="Your Cart is Empty"
@@ -141,13 +139,12 @@ export default function CheckoutScreen() {
           onAction={() => router.replace('/(tabs)/products')}
           style={styles.keyboardView}
         />
-      </SafeAreaView>
+      </ScreenLayout>
     );
   }
 
   return (
-    <SafeAreaView style={styles.safeArea} edges={['top', 'bottom']}>
-      <AppHeader title="Checkout" showBack />
+    <ScreenLayout title="Checkout" showBack edges={['top', 'bottom']}>
 
       <KeyboardAvoidingView
         behavior={Platform.OS === 'ios' ? 'padding' : undefined}
@@ -311,15 +308,11 @@ export default function CheckoutScreen() {
         grandTotal={confirmedTotal}
         onDismiss={handleFinishShopping}
       />
-    </SafeAreaView>
+    </ScreenLayout>
   );
 }
 
 const styles = StyleSheet.create({
-  safeArea: {
-    flex: 1,
-    backgroundColor: Colors.light.surface,
-  },
   keyboardView: {
     flex: 1,
     backgroundColor: Colors.light.background,

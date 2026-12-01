@@ -4,12 +4,14 @@ import { Colors, Radius, Spacing, Typography } from '@/constants/theme';
 
 type CategoryCardProps = {
   name: string;
+  label?: string;
   isSelected: boolean;
   onSelect: (name: string) => void;
 };
 
 export function CategoryCard({
   name,
+  label,
   isSelected,
   onSelect,
 }: CategoryCardProps) {
@@ -30,7 +32,7 @@ export function CategoryCard({
           isSelected ? styles.selectedText : styles.unselectedText,
         ]}
       >
-        {name}
+        {label ?? name}
       </Text>
     </Pressable>
   );

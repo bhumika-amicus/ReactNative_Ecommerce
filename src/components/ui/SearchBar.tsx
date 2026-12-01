@@ -10,7 +10,7 @@ import {
 } from 'react-native';
 import { Search, X } from 'lucide-react-native';
 
-import { Colors, Radius, Spacing, Typography } from '@/constants/theme';
+import { Colors, Radius, Shadows, Spacing, Typography } from '@/constants/theme';
 
 export interface SearchBarProps {
   value: string;
@@ -120,11 +120,7 @@ const styles = StyleSheet.create({
     borderColor: Colors.light.border,
     paddingHorizontal: Spacing.three,
     height: 44,
-    shadowColor: Colors.light.shadow,
-    shadowOffset: { width: 0, height: 1 },
-    shadowOpacity: 0.04,
-    shadowRadius: 2,
-    elevation: 1,
+    ...Shadows.sm,
   },
   searchIcon: {
     marginRight: Spacing.two,

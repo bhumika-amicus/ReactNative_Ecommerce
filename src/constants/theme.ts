@@ -1,3 +1,5 @@
+import { Platform, type ViewStyle } from 'react-native';
+
 export const Colors = {
   light: {
     // Brand & Primary
@@ -163,3 +165,60 @@ export const Radius = {
   large: 26,
   pill: 999,
 } as const;
+
+export const Shadows: Record<'sm' | 'md' | 'lg', ViewStyle> = {
+  sm:
+    Platform.select<ViewStyle>({
+      ios: {
+        shadowColor: Colors.light.shadow,
+        shadowOffset: { width: 0, height: 1 },
+        shadowOpacity: 0.04,
+        shadowRadius: 2,
+      },
+      android: {
+        elevation: 1,
+      },
+      default: {
+        shadowColor: Colors.light.shadow,
+        shadowOffset: { width: 0, height: 1 },
+        shadowOpacity: 0.04,
+        shadowRadius: 2,
+      },
+    }) ?? {},
+  md:
+    Platform.select<ViewStyle>({
+      ios: {
+        shadowColor: Colors.light.shadow,
+        shadowOffset: { width: 0, height: 3 },
+        shadowOpacity: 0.08,
+        shadowRadius: 8,
+      },
+      android: {
+        elevation: 3,
+      },
+      default: {
+        shadowColor: Colors.light.shadow,
+        shadowOffset: { width: 0, height: 2 },
+        shadowOpacity: 0.08,
+        shadowRadius: 6,
+      },
+    }) ?? {},
+  lg:
+    Platform.select<ViewStyle>({
+      ios: {
+        shadowColor: Colors.light.shadow,
+        shadowOffset: { width: 0, height: 4 },
+        shadowOpacity: 0.1,
+        shadowRadius: 10,
+      },
+      android: {
+        elevation: 3,
+      },
+      default: {
+        shadowColor: Colors.light.shadow,
+        shadowOffset: { width: 0, height: 4 },
+        shadowOpacity: 0.1,
+        shadowRadius: 10,
+      },
+    }) ?? {},
+};

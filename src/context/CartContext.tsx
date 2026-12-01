@@ -153,8 +153,10 @@ export function CartProvider({ children }: PropsWithChildren) {
             dispatch({ type: 'HYDRATE', payload: savedItems });
           }
         }
-      } catch {
-        // Ignore read/parse errors and start cleanly with an empty cart
+      } catch (err: unknown) {
+        if (__DEV__) {
+          console.warn('Failed to hydrate cart from AsyncStorage:', err);
+        }
       } finally {
         if (isMounted) {
           setIsHydrated(true);
@@ -176,8 +178,10 @@ export function CartProvider({ children }: PropsWithChildren) {
     async function persistCart() {
       try {
         await AsyncStorage.setItem(CART_STORAGE_KEY, JSON.stringify(items));
-      } catch {
-        // Keep shopping uninterrupted even if device storage write fails
+      } catch (err: unknown) {
+        if (__DEV__) {
+          console.warn('Failed to persist cart to AsyncStorage:', err);
+        }
       }
     }
 

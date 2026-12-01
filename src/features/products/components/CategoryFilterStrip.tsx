@@ -4,6 +4,7 @@ import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 
 import { CategoryCard } from '@/components/ui';
 import { Colors, Radius, Spacing, Typography } from '@/constants/theme';
+import { formatCategoryLabel } from '../types/filter';
 
 export interface CategoryFilterStripProps {
   categories: string[];
@@ -27,15 +28,22 @@ export function CategoryFilterStrip({
   const scrollRef = useRef<ComponentRef<typeof ScrollView>>(null);
   const categoryOffsets = useRef<Record<string, number>>({});
 
-  const scrollToCategory = useCallback((category: string) => {
-    const x = categoryOffsets.current[category.toLowerCase()];
-    if (x !== undefined && scrollRef.current) {
-      scrollRef.current.scrollTo({
-        x: Math.max(0, x - Spacing.three),
-        animated: true,
-      });
-    }
+  const scrollToX = useCallback((x: number) => {
+    scrollRef.current?.scrollTo({
+      x: Math.max(0, x - Spacing.three),
+      animated: true,
+    });
   }, []);
+
+  const scrollToCategory = useCallback(
+    (category: string) => {
+      const x = categoryOffsets.current[category.toLowerCase()];
+      if (x !== undefined) {
+        scrollToX(x);
+      }
+    },
+    [scrollToX]
+  );
 
   const handleReset = () => {
     onResetFilters();
@@ -78,17 +86,15 @@ export function CategoryFilterStrip({
                 const x = e.nativeEvent.layout.x;
                 categoryOffsets.current[category.toLowerCase()] = x;
 
-                //for scrolling to category when selected from homepage
+                // Scroll active category into view when pre-selected from Home
                 if (isSelected && x > 0) {
-                  scrollRef.current?.scrollTo({
-                    x: Math.max(0, x - Spacing.three),
-                    animated: true,
-                  });
+                  scrollToX(x);
                 }
               }}
             >
               <CategoryCard
                 name={category}
+                label={formatCategoryLabel(category)}
                 isSelected={isSelected}
                 onSelect={(cat) => {
                   onSelectCategory(cat);

@@ -13,22 +13,25 @@ export function useClientPagination<T>(
   pageSize: number = DEFAULT_PAGE_SIZE
 ) {
   const [prevFilterKey, setPrevFilterKey] = useState(filterKey);
-  const [displayLimit, setDisplayLimit] = useState(pageSize);
-  const [isLoadingMore, setIsLoadingMore] = useState(false);
+  const [displayLimit, setDisplayLimit] = useState<number>(pageSize);
+  const [isLoadingMore, setIsLoadingMore] = useState<boolean>(false);
   const loadMoreTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   if (prevFilterKey !== filterKey) {
     setPrevFilterKey(filterKey);
     setDisplayLimit(pageSize);
+    setIsLoadingMore(false);
   }
 
+  // Cancel any in-flight batch timer whenever filters change or the hook unmounts
   useEffect(() => {
     return () => {
       if (loadMoreTimerRef.current) {
         clearTimeout(loadMoreTimerRef.current);
+        loadMoreTimerRef.current = null;
       }
     };
-  }, []);
+  }, [filterKey]);
 
   const paginatedItems = useMemo(() => {
     return items.slice(0, displayLimit);
@@ -40,12 +43,18 @@ export function useClientPagination<T>(
     if (isLoadingMore || displayLimit >= items.length) return;
     setIsLoadingMore(true);
     loadMoreTimerRef.current = setTimeout(() => {
+      loadMoreTimerRef.current = null;
       setDisplayLimit((prev) => prev + pageSize);
       setIsLoadingMore(false);
     }, LOAD_MORE_DELAY_MS);
   }, [isLoadingMore, displayLimit, items.length, pageSize]);
 
   const resetPagination = useCallback(() => {
+    if (loadMoreTimerRef.current) {
+      clearTimeout(loadMoreTimerRef.current);
+      loadMoreTimerRef.current = null;
+    }
+    setIsLoadingMore(false);
     setDisplayLimit(pageSize);
   }, [pageSize]);
 

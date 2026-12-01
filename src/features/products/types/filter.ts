@@ -1,5 +1,22 @@
 export const ALL_CATEGORY = 'All' as const;
 
+export const CATEGORY_LABELS: Record<string, string> = {
+  electronics: 'Electronics',
+  jewelery: 'Jewelry',
+  "men's clothing": "Men's Fashion",
+  "women's clothing": "Women's Fashion",
+};
+
+/**
+ * Formats raw API category keys into polished UI display labels while preserving
+ * the raw key for filtering and API matching.
+ */
+export function formatCategoryLabel(category: string): string {
+  const mapped = CATEGORY_LABELS[category.toLowerCase()];
+  if (mapped) return mapped;
+  return category.charAt(0).toUpperCase() + category.slice(1);
+}
+
 export const DEFAULT_SORT_LABEL = 'Recommended' as const;
 
 /**

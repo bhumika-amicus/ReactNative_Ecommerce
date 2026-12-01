@@ -4,9 +4,8 @@ import {
   ScrollView,
   StyleSheet,
 } from 'react-native';
-import { SafeAreaView } from 'react-native-safe-area-context';
 
-import { AppHeader } from '@/components/layout/AppHeader';
+import { ScreenLayout } from '@/components/layout/ScreenLayout';
 import {
   FeaturedProductsSection,
   HeroBanner,
@@ -33,11 +32,8 @@ export default function HomeScreen() {
   }, []);
 
   return (
-    <SafeAreaView style={styles.safeArea} edges={['top']}>
-      {/* 1. Header with Search Icon Button & Cart Counter */}
-      <AppHeader title="Trendify" showSearch />
-
-      {/* 2. Responsive Scrollable Home Feed with Pull-to-Refresh */}
+    <ScreenLayout title="Trendify" showSearch>
+      {/* Responsive Scrollable Home Feed with Pull-to-Refresh */}
       <ScrollView
         style={styles.container}
         contentContainerStyle={styles.content}
@@ -64,15 +60,11 @@ export default function HomeScreen() {
         {/* Section 3: Shop by Category (Interactive filter navigation) */}
         <ShopByCategorySection />
       </ScrollView>
-    </SafeAreaView>
+    </ScreenLayout>
   );
 }
 
 const styles = StyleSheet.create({
-  safeArea: {
-    flex: 1,
-    backgroundColor: Colors.light.surface,
-  },
   container: {
     flex: 1,
     backgroundColor: Colors.light.background,

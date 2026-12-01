@@ -79,16 +79,11 @@ export function useFetch<T>(
   const hasDataRef = useRef<boolean>(hasValue(initialData));
   const manualControllerRef = useRef<AbortController | null>(null);
 
-  useEffect(() => {
-    if (!enabled) return;
-
-    const controller = new AbortController();
-    const isExternalRefresh = refreshTrigger > 0;
-
-    void executeFetchRequest({
+  const buildRequestParams = useCallback(
+    (signal: AbortSignal, isPullToRefresh: boolean): FetchExecutionParams<T> => ({
       fetcher,
-      signal: controller.signal,
-      isPullToRefresh: isExternalRefresh,
+      signal,
+      isPullToRefresh,
       hasExistingData: () => hasDataRef.current,
       onSuccess: (result) => {
         hasDataRef.current = hasValue(result);
@@ -98,17 +93,28 @@ export function useFetch<T>(
       onError: setError,
       onComplete: () => {
         setLoading(false);
-        if (isExternalRefresh) {
+        setRefreshing(false);
+        if (isPullToRefresh) {
           onRefreshComplete?.();
         }
       },
-    });
+    }),
+    [fetcher, onRefreshComplete]
+  );
+
+  useEffect(() => {
+    if (!enabled) return;
+
+    const controller = new AbortController();
+    void executeFetchRequest(
+      buildRequestParams(controller.signal, refreshTrigger > 0)
+    );
 
     return () => {
       controller.abort();
       manualControllerRef.current?.abort();
     };
-  }, [fetcher, enabled, refreshTrigger, onRefreshComplete]);
+  }, [enabled, refreshTrigger, buildRequestParams]);
 
   const runManualFetch = useCallback(
     (isPullToRefresh: boolean) => {
@@ -123,27 +129,11 @@ export function useFetch<T>(
         setError(null);
       }
 
-      void executeFetchRequest({
-        fetcher,
-        signal: controller.signal,
-        isPullToRefresh,
-        hasExistingData: () => hasDataRef.current,
-        onSuccess: (result) => {
-          hasDataRef.current = hasValue(result);
-          setData(result);
-          setError(null);
-        },
-        onError: setError,
-        onComplete: () => {
-          setLoading(false);
-          setRefreshing(false);
-          if (isPullToRefresh) {
-            onRefreshComplete?.();
-          }
-        },
-      });
+      void executeFetchRequest(
+        buildRequestParams(controller.signal, isPullToRefresh)
+      );
     },
-    [fetcher, enabled, onRefreshComplete]
+    [enabled, buildRequestParams]
   );
 
   const refresh = useCallback(() => {

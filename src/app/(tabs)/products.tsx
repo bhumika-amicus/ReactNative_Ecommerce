@@ -2,9 +2,8 @@ import { useLocalSearchParams } from 'expo-router';
 import { ChevronDown } from 'lucide-react-native';
 import { useCallback, useMemo, useState } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
-import { SafeAreaView } from 'react-native-safe-area-context';
 
-import { AppHeader } from '@/components/layout/AppHeader';
+import { ScreenLayout } from '@/components/layout/ScreenLayout';
 import { SearchBar, StatusMessage } from '@/components/ui';
 import { Colors, Spacing, Typography } from '@/constants/theme';
 import { CategoryFilterStrip } from '@/features/products/components/CategoryFilterStrip';
@@ -74,8 +73,7 @@ export default function ProductsScreen() {
   // ─── STATE A: Full-Page Error (Only if initial load fails and 0 products exist) ───
   if (error && !loading && products.length === 0) {
     return (
-      <SafeAreaView style={styles.safeArea} edges={['top']}>
-        <AppHeader title="All Products" showBack />
+      <ScreenLayout title="All Products" showBack>
         <StatusMessage
           variant="error"
           title="Something went wrong"
@@ -84,14 +82,13 @@ export default function ProductsScreen() {
           onAction={retry}
           style={styles.centeredContainer}
         />
-      </SafeAreaView>
+      </ScreenLayout>
     );
   }
 
   // ─── STATE B: Main Catalog View (Persistent shell keeps keyboard focus stable) ───
   return (
-    <SafeAreaView style={styles.safeArea} edges={['top']}>
-      <AppHeader title="All Products" showBack />
+    <ScreenLayout title="All Products" showBack>
 
       <View style={styles.content}>
         <SearchBar
@@ -165,15 +162,11 @@ export default function ProductsScreen() {
         onSelectSort={setSortBy}
         onClose={() => setSortModalOpen(false)}
       />
-    </SafeAreaView>
+    </ScreenLayout>
   );
 }
 
 const styles = StyleSheet.create({
-  safeArea: {
-    flex: 1,
-    backgroundColor: Colors.light.surface,
-  },
   content: {
     flex: 1,
     backgroundColor: Colors.light.background,

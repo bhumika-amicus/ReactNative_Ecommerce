@@ -1,13 +1,12 @@
 import type { PropsWithChildren } from 'react';
 import {
-  Platform,
   type StyleProp,
   StyleSheet,
   View,
   type ViewStyle,
 } from 'react-native';
 
-import { Colors, Radius, Spacing } from '@/constants/theme';
+import { Colors, Radius, Shadows, Spacing } from '@/constants/theme';
 
 export type CardVariant = 'elevated' | 'bordered' | 'flat';
 export type CardPadding = 'none' | 'sm' | 'md' | 'lg';
@@ -64,24 +63,7 @@ const paddingStyles = StyleSheet.create({
 const variantStyles = StyleSheet.create({
   elevated: {
     backgroundColor: Colors.light.surface,
-    ...Platform.select({
-      ios: {
-        shadowColor: Colors.light.shadow,
-        shadowOffset: { width: 0, height: 3 },
-        shadowOpacity: 0.08,
-        shadowRadius: 8,
-      },
-      android: {
-        elevation: 3,
-      },
-      default: {
-        // web fallback
-        shadowColor: Colors.light.shadow,
-        shadowOffset: { width: 0, height: 2 },
-        shadowOpacity: 0.08,
-        shadowRadius: 6,
-      },
-    }),
+    ...Shadows.md,
   },
   bordered: {
     backgroundColor: Colors.light.surface,

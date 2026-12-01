@@ -8,9 +8,8 @@ import {
   Text,
   View,
 } from 'react-native';
-import { SafeAreaView } from 'react-native-safe-area-context';
 
-import { AppHeader } from '@/components/layout/AppHeader';
+import { ScreenLayout } from '@/components/layout/ScreenLayout';
 import { Button, Card, QuantitySelector, StatusMessage } from '@/components/ui';
 import { Colors, Radius, Spacing, Typography } from '@/constants/theme';
 import {
@@ -89,9 +88,7 @@ export default function CartScreen() {
   };
 
   return (
-    <SafeAreaView style={styles.safeArea} edges={['top']}>
-      <AppHeader title="My Cart" />
-
+    <ScreenLayout title="My Cart">
       {items.length === 0 ? (
         <View style={styles.emptyContainer}>
           <StatusMessage
@@ -135,15 +132,11 @@ export default function CartScreen() {
           </View>
         </View>
       )}
-    </SafeAreaView>
+    </ScreenLayout>
   );
 }
 
 const styles = StyleSheet.create({
-  safeArea: {
-    flex: 1,
-    backgroundColor: Colors.light.surface,
-  },
   container: {
     flex: 1,
     backgroundColor: Colors.light.background,

@@ -3,6 +3,7 @@ import { useRouter } from 'expo-router';
 
 import { Card } from '@/components/ui';
 import { Colors, Spacing, Typography } from '@/constants/theme';
+import { formatCategoryLabel } from '@/features/products/types/filter';
 
 export type CategoryItem = {
   id: string | number;
@@ -11,10 +12,10 @@ export type CategoryItem = {
 };
 
 const DEFAULT_CATEGORIES: CategoryItem[] = [
-  { id: '1', name: 'electronics', label: 'Electronics' },
-  { id: '2', name: 'jewelery', label: 'Jewelry' },
-  { id: '3', name: "men's clothing", label: "Men's Fashion" },
-  { id: '4', name: "women's clothing", label: "Women's Fashion" },
+  { id: '1', name: 'electronics' },
+  { id: '2', name: 'jewelery' },
+  { id: '3', name: "men's clothing" },
+  { id: '4', name: "women's clothing" },
 ];
 
 type ShopByCategorySectionProps = {
@@ -48,11 +49,11 @@ export function ShopByCategorySection({
               pressed && styles.cardPressed,
             ]}
             accessibilityRole="button"
-            accessibilityLabel={`Category ${cat.label ?? cat.name}`}
+            accessibilityLabel={`Category ${cat.label ?? formatCategoryLabel(cat.name)}`}
           >
             <Card variant="bordered" padding="none" style={styles.card}>
               <Text style={styles.categoryName} numberOfLines={1}>
-                {cat.label ?? cat.name}
+                {cat.label ?? formatCategoryLabel(cat.name)}
               </Text>
             </Card>
           </Pressable>

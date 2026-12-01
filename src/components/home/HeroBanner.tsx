@@ -1,4 +1,4 @@
-import { Platform, Pressable, StyleSheet, Text, View } from 'react-native';
+import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { Image } from 'expo-image';
 import { useRouter } from 'expo-router';
 import { ArrowRight, Sparkles } from 'lucide-react-native';
@@ -7,6 +7,7 @@ import {
   Colors,
   LineHeight,
   Radius,
+  Shadows,
   Spacing,
   Typography,
 } from '@/constants/theme';
@@ -69,23 +70,7 @@ const styles = StyleSheet.create({
     borderRadius: Radius.large,
     overflow: 'hidden',
     backgroundColor: Colors.light.surfaceDark,
-    ...Platform.select({
-      ios: {
-        shadowColor: Colors.light.shadow,
-        shadowOffset: { width: 0, height: 4 },
-        shadowOpacity: 0.1,
-        shadowRadius: 10,
-      },
-      android: {
-        elevation: 3,
-      },
-      default: {
-        shadowColor: Colors.light.shadow,
-        shadowOffset: { width: 0, height: 4 },
-        shadowOpacity: 0.1,
-        shadowRadius: 10,
-      },
-    }),
+    ...Shadows.lg,
   },
   containerPressed: {
     opacity: 0.96,

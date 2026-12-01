@@ -4,7 +4,6 @@ import {
   Text,
   View,
 } from 'react-native';
-import { SafeAreaView } from 'react-native-safe-area-context';
 import {
   Mail,
   MapPin,
@@ -13,14 +12,13 @@ import {
   User as UserIcon,
 } from 'lucide-react-native';
 
-import { AppHeader } from '@/components/layout/AppHeader';
+import { ScreenLayout } from '@/components/layout/ScreenLayout';
 import { Card } from '@/components/ui';
 import { Colors, Radius, Spacing, Typography } from '@/constants/theme';
 
 export default function ProfileScreen() {
   return (
-    <SafeAreaView style={styles.safeArea} edges={['top']}>
-      <AppHeader title="My Account" />
+    <ScreenLayout title="My Account">
 
       <ScrollView
         style={styles.scrollView}
@@ -96,15 +94,11 @@ export default function ProfileScreen() {
           </View>
         </Card>
       </ScrollView>
-    </SafeAreaView>
+    </ScreenLayout>
   );
 }
 
 const styles = StyleSheet.create({
-  safeArea: {
-    flex: 1,
-    backgroundColor: Colors.light.surface,
-  },
   scrollView: {
     flex: 1,
     backgroundColor: Colors.light.background,
