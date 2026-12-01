@@ -1,4 +1,4 @@
-import { useRouter } from 'expo-router';
+import { useCanGoBack, useRouter } from 'expo-router';
 import { ArrowLeft, Search, ShoppingBag } from 'lucide-react-native';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 
@@ -19,9 +19,10 @@ export function AppHeader({
   showSearch = false,
 }: AppHeaderProps) {
   const router = useRouter();
+  const routerCanGoBack = useCanGoBack();
   const { cartCount } = useCart();
 
-  const canGoBack = showBack && router.canGoBack();
+  const canGoBack = showBack && routerCanGoBack;
 
   const handleBack = () => {
     if (router.canGoBack()) {
