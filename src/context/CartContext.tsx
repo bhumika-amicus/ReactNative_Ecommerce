@@ -1,20 +1,127 @@
+import AsyncStorage from '@react-native-async-storage/async-storage';
 import {
   createContext,
   type PropsWithChildren,
   useCallback,
   useContext,
+  useEffect,
   useMemo,
+  useReducer,
   useState,
 } from 'react';
 
 import type { Product } from '@/features/products/types/product';
 
 export const MAX_CART_ITEM_QUANTITY = 99;
+const CART_STORAGE_KEY = '@trendify/cart_items';
 
 export type CartItem = {
   product: Product;
   quantity: number;
 };
+
+/**
+ * Runtime guard validating persisted cart entries read from AsyncStorage
+ * so corrupted or outdated disk payloads never crash the UI.
+ */
+function isValidCartItem(value: unknown): value is CartItem {
+  if (typeof value !== 'object' || value === null) return false;
+  if (!('quantity' in value) || !('product' in value)) return false;
+  if (typeof value.quantity !== 'number' || value.quantity <= 0) return false;
+
+  const { product } = value;
+  if (typeof product !== 'object' || product === null) return false;
+
+  return (
+    'id' in product &&
+    typeof product.id === 'string' &&
+    'title' in product &&
+    typeof product.title === 'string' &&
+    'price' in product &&
+    typeof product.price === 'number' &&
+    'rating' in product &&
+    typeof product.rating === 'number' &&
+    'reviewsCount' in product &&
+    typeof product.reviewsCount === 'number' &&
+    'image' in product &&
+    typeof product.image === 'string' &&
+    'category' in product &&
+    typeof product.category === 'string'
+  );
+}
+
+function parseStoredCart(raw: string): CartItem[] {
+  const parsed: unknown = JSON.parse(raw);
+  if (!Array.isArray(parsed)) return [];
+  return parsed.filter(isValidCartItem);
+}
+
+type CartAction =
+  | { type: 'HYDRATE'; payload: CartItem[] }
+  | { type: 'ADD_ITEM'; payload: { product: Product; quantity: number } }
+  | { type: 'REMOVE_ITEM'; payload: { productId: string } }
+  | { type: 'UPDATE_QUANTITY'; payload: { productId: string; quantity: number } }
+  | { type: 'CLEAR_CART' };
+
+/**
+ * Pure reducer handling all cart state transitions in one predictable switch.
+ */
+function cartReducer(state: CartItem[], action: CartAction): CartItem[] {
+  switch (action.type) {
+    case 'HYDRATE':
+      return action.payload;
+
+    case 'ADD_ITEM': {
+      const { product, quantity } = action.payload;
+      if (quantity <= 0) return state;
+
+      const existingIndex = state.findIndex(
+        (item) => item.product.id === product.id
+      );
+
+      if (existingIndex > -1) {
+        return state.map((item, index) =>
+          index === existingIndex
+            ? {
+              ...item,
+              quantity: Math.min(
+                MAX_CART_ITEM_QUANTITY,
+                item.quantity + quantity
+              ),
+            }
+            : item
+        );
+      }
+
+      return [
+        ...state,
+        { product, quantity: Math.min(MAX_CART_ITEM_QUANTITY, quantity) },
+      ];
+    }
+
+    case 'REMOVE_ITEM':
+      return state.filter(
+        (item) => item.product.id !== action.payload.productId
+      );
+
+    case 'UPDATE_QUANTITY': {
+      const { productId, quantity } = action.payload;
+      if (quantity <= 0) {
+        return state.filter((item) => item.product.id !== productId);
+      }
+
+      const clampedQuantity = Math.min(MAX_CART_ITEM_QUANTITY, quantity);
+      return state.map((item) =>
+        item.product.id === productId
+          ? { ...item, quantity: clampedQuantity }
+          : item
+      );
+    }
+
+    case 'CLEAR_CART':
+      return [];
+  }
+}
 
 export type CartContextType = {
   items: CartItem[];
@@ -29,7 +136,53 @@ export type CartContextType = {
 const CartContext = createContext<CartContextType | null>(null);
 
 export function CartProvider({ children }: PropsWithChildren) {
-  const [items, setItems] = useState<CartItem[]>([]);
+  const [items, dispatch] = useReducer(cartReducer, []);
+  //isHydrated simply means "Do not write to disk until we finish reading from disk!
+  const [isHydrated, setIsHydrated] = useState(false);
+
+  // Hydrate saved cart items from AsyncStorage once on app launch
+  useEffect(() => {
+    let isMounted = true;
+
+    async function hydrateCart() {
+      try {
+        const stored = await AsyncStorage.getItem(CART_STORAGE_KEY);
+        if (stored && isMounted) {
+          const savedItems = parseStoredCart(stored);
+          if (savedItems.length > 0) {
+            dispatch({ type: 'HYDRATE', payload: savedItems });
+          }
+        }
+      } catch {
+        // Ignore read/parse errors and start cleanly with an empty cart
+      } finally {
+        if (isMounted) {
+          setIsHydrated(true);
+        }
+      }
+    }
+
+    void hydrateCart();
+
+    return () => {
+      isMounted = false;
+    };
+  }, []);
+
+  // Persist cart changes to disk only AFTER initial hydration finishes
+  useEffect(() => {
+    if (!isHydrated) return;
+
+    async function persistCart() {
+      try {
+        await AsyncStorage.setItem(CART_STORAGE_KEY, JSON.stringify(items));
+      } catch {
+        // Keep shopping uninterrupted even if device storage write fails
+      }
+    }
+
+    void persistCart();
+  }, [items, isHydrated]);
 
   // Derived state: total count of all units in cart
   const cartCount = useMemo(() => {
@@ -38,59 +191,26 @@ export function CartProvider({ children }: PropsWithChildren) {
 
   // Derived state: grand total price of all items in cart
   const totalPrice = useMemo(() => {
-    return items.reduce((sum, item) => sum + item.product.price * item.quantity, 0);
+    return items.reduce(
+      (sum, item) => sum + item.product.price * item.quantity,
+      0
+    );
   }, [items]);
 
-  // Immutability Pattern: Add or increment quantity (capped at MAX_CART_ITEM_QUANTITY)
   const addToCart = useCallback((product: Product, quantity: number = 1) => {
-    setItems((prev) => {
-      const existingIndex = prev.findIndex((item) => item.product.id === product.id);
-
-      if (existingIndex > -1) {
-        return prev.map((item, index) =>
-          index === existingIndex
-            ? {
-                ...item,
-                quantity: Math.min(
-                  MAX_CART_ITEM_QUANTITY,
-                  item.quantity + quantity
-                ),
-              }
-            : item
-        );
-      }
-
-      return [
-        ...prev,
-        { product, quantity: Math.min(MAX_CART_ITEM_QUANTITY, quantity) },
-      ];
-    });
+    dispatch({ type: 'ADD_ITEM', payload: { product, quantity } });
   }, []);
 
-  // Immutability Pattern: Remove item by ID
   const removeFromCart = useCallback((productId: string) => {
-    setItems((prev) => prev.filter((item) => item.product.id !== productId));
+    dispatch({ type: 'REMOVE_ITEM', payload: { productId } });
   }, []);
 
-  // Immutability Pattern: Update specific item quantity (capped at MAX_CART_ITEM_QUANTITY)
   const updateQuantity = useCallback((productId: string, quantity: number) => {
-    if (quantity <= 0) {
-      removeFromCart(productId);
-      return;
-    }
-
-    const clampedQuantity = Math.min(MAX_CART_ITEM_QUANTITY, quantity);
-    setItems((prev) =>
-      prev.map((item) =>
-        item.product.id === productId
-          ? { ...item, quantity: clampedQuantity }
-          : item
-      )
-    );
-  }, [removeFromCart]);
+    dispatch({ type: 'UPDATE_QUANTITY', payload: { productId, quantity } });
+  }, []);
 
   const clearCart = useCallback(() => {
-    setItems([]);
+    dispatch({ type: 'CLEAR_CART' });
   }, []);
 
   const value = useMemo(
@@ -103,7 +223,15 @@ export function CartProvider({ children }: PropsWithChildren) {
       updateQuantity,
       clearCart,
     }),
-    [items, cartCount, totalPrice, addToCart, removeFromCart, updateQuantity, clearCart]
+    [
+      items,
+      cartCount,
+      totalPrice,
+      addToCart,
+      removeFromCart,
+      updateQuantity,
+      clearCart,
+    ]
   );
 
   return <CartContext.Provider value={value}>{children}</CartContext.Provider>;
@@ -116,4 +244,3 @@ export function useCart() {
   }
   return context;
 }
-

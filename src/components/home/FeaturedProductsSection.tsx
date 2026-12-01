@@ -1,7 +1,5 @@
-import { useCallback, useEffect, useRef, useState } from 'react';
 import {
   ActivityIndicator,
-  Alert,
   Pressable,
   ScrollView,
   StyleSheet,
@@ -16,10 +14,11 @@ import { Colors, Spacing, Typography } from '@/constants/theme';
 import { ProductCard } from '@/features/products/components/ProductCard';
 import { fetchProducts } from '@/features/products/services/productService';
 import type { Product } from '@/features/products/types/product';
-import { getFriendlyErrorMessage } from '@/services/apiClient';
+import { useFetch } from '@/hooks/useFetch';
 
 const FEATURED_LIMIT = 6;
 const TOP_RATING_THRESHOLD = 4.0;
+const EMPTY_PRODUCTS: Product[] = [];
 
 /**
  * Fetches catalog products and selects the top-rated featured subset.
@@ -43,69 +42,16 @@ export function FeaturedProductsSection({
 }: FeaturedProductsSectionProps) {
   const router = useRouter();
 
-  const [featured, setFeatured] = useState<Product[]>([]);
-  const [loading, setLoading] = useState<boolean>(true);
-  const [error, setError] = useState<string | null>(null);
-  const hasDataRef = useRef<boolean>(false);
-
-  /**
-   * Initial Mount & Home Refresh Lifecycle:
-   * Uses a local async runner with AbortController to avoid cascading setState in effects.
-   */
-  useEffect(() => {
-    const controller = new AbortController();
-    const isPullToRefresh = refreshTrigger > 0;
-
-    async function loadData() {
-      try {
-        const items = await fetchFeaturedProducts(controller.signal);
-        hasDataRef.current = items.length > 0;
-        setFeatured(items);
-        setError(null);
-      } catch (err: unknown) {
-        if (err instanceof Error && err.name === 'AbortError') return;
-
-        const message = getFriendlyErrorMessage(err);
-        if (isPullToRefresh && hasDataRef.current) {
-          Alert.alert('Refresh Failed', message);
-        } else {
-          setError(message);
-        }
-      } finally {
-        if (!controller.signal.aborted) {
-          setLoading(false);
-          if (isPullToRefresh) {
-            onRefreshComplete?.();
-          }
-        }
-      }
-    }
-
-    void loadData();
-
-    return () => {
-      controller.abort();
-    };
-  }, [refreshTrigger, onRefreshComplete]);
-
-  /**
-   * User-triggered inline retry handler
-   */
-  const handleRetry = useCallback(async () => {
-    setLoading(true);
-    setError(null);
-    try {
-      const items = await fetchFeaturedProducts();
-      hasDataRef.current = items.length > 0;
-      setFeatured(items);
-      setError(null);
-    } catch (err: unknown) {
-      if (err instanceof Error && err.name === 'AbortError') return;
-      setError(getFriendlyErrorMessage(err));
-    } finally {
-      setLoading(false);
-    }
-  }, []);
+  const {
+    data: featured,
+    loading,
+    error,
+    retry: handleRetry,
+  } = useFetch<Product[]>(fetchFeaturedProducts, {
+    initialData: EMPTY_PRODUCTS,
+    refreshTrigger,
+    onRefreshComplete,
+  });
 
   return (
     <View style={styles.container}>

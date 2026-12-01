@@ -338,4 +338,11 @@ npx eas-cli build --platform android --profile preview
   - On phones, horizontal space is limited (360–400px). The **Bottom Tab Bar** (with active Shop indicator), **Top Header** (with back navigation), and **Category Chips** already provide clear orientation without squishing the screen.
   - Removing redundant breadcrumbs maximizes vertical space for actual product cards and native touch targets.
 
+### 5. `useReducer` & `AsyncStorage` Hydration Guard (Assignments 13 & 14)
+- **Why `useReducer` for Cart**: Cart has multiple interconnected actions (`HYDRATE`, `ADD_ITEM`, `REMOVE_ITEM`, `UPDATE_QUANTITY`, `CLEAR_CART`). A pure `cartReducer` declares *what* happened rather than scattering update rules across handlers, while stable `dispatch` preserves helper identity via `useCallback(..., [])`.
+- **The `isHydrated` Guard**: `AsyncStorage.getItem` is asynchronous, so the initial render starts with `items = []`. Without an `isHydrated` flag, the save effect would write `[]` over saved disk data before hydration completes. Guarding persistence with `if (!isHydrated) return;` ensures disk is never wiped on startup.
+- **Custom Hooks (`useCart`, `useFetch`, `useDebounce`)**:
+  - `useDebounce`: Cancels previous `setTimeout` timers in `useEffect` cleanup so filtering waits `300ms` after typing pauses, while empty clears bypass the delay for instant reset.
+  - `useFetch`: Centralizes `AbortController` cleanup, `hasDataRef` pull-to-refresh safety, `retry()`, and `refresh()` across screens (`products.tsx`, `FeaturedProductsSection.tsx`, `product/[id].tsx`).
+
 ---

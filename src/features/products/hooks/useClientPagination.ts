@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 
-export const DEFAULT_PAGE_SIZE = 8;
+const DEFAULT_PAGE_SIZE = 8;
 const LOAD_MORE_DELAY_MS = 350;
 
 /**
@@ -13,8 +13,8 @@ export function useClientPagination<T>(
   pageSize: number = DEFAULT_PAGE_SIZE
 ) {
   const [prevFilterKey, setPrevFilterKey] = useState(filterKey);
-  const [displayLimit, setDisplayLimit] = useState<number>(pageSize);
-  const [isLoadingMore, setIsLoadingMore] = useState<boolean>(false);
+  const [displayLimit, setDisplayLimit] = useState(pageSize);
+  const [isLoadingMore, setIsLoadingMore] = useState(false);
   const loadMoreTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   if (prevFilterKey !== filterKey) {

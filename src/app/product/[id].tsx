@@ -1,7 +1,7 @@
 import { Image } from 'expo-image';
 import { useLocalSearchParams } from 'expo-router';
 import { ShoppingBag, Star } from 'lucide-react-native';
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useState } from 'react';
 import {
   ActivityIndicator,
   Alert,
@@ -24,65 +24,28 @@ import {
 import { MAX_CART_ITEM_QUANTITY, useCart } from '@/context/CartContext';
 import { fetchProductById } from '@/features/products/services/productService';
 import type { Product } from '@/features/products/types/product';
-import { getFriendlyErrorMessage } from '@/services/apiClient';
+import { useFetch } from '@/hooks/useFetch';
 import { formatPrice } from '@/utils/format';
 
 export default function ProductDetailScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const { addToCart } = useCart();
-
-  // 1. Core State Machine for Async Data Fetching
-  const [product, setProduct] = useState<Product | null>(null);
-  const [loading, setLoading] = useState<boolean>(true);
-  const [error, setError] = useState<string | null>(null);
   const [quantity, setQuantity] = useState(1);
 
-  /**
-   * Initial Mount Lifecycle: Async fetch with AbortController cleanup.
-   * Avoids synchronous setState in effect body (prevents cascading render warnings).
-   */
-  useEffect(() => {
-    if (!id) return;
-    const controller = new AbortController();
+  const fetchDetail = useCallback(
+    (signal: AbortSignal) => fetchProductById(id, signal),
+    [id]
+  );
 
-    async function loadData() {
-      try {
-        const data = await fetchProductById(id, controller.signal);
-        setProduct(data);
-        setError(null);
-      } catch (err: unknown) {
-        if (err instanceof Error && err.name === 'AbortError') return;
-        setError(getFriendlyErrorMessage(err));
-      } finally {
-        setLoading(false);
-      }
-    }
-
-    loadData();
-
-    return () => {
-      controller.abort();
-    };
-  }, [id]);
-
-  /**
-   * User-triggered retry handler (from Try Again button)
-   */
-  const handleRetry = useCallback(async () => {
-    if (!id) return;
-    setLoading(true);
-    setError(null);
-    try {
-      const data = await fetchProductById(id);
-      setProduct(data);
-      setError(null);
-    } catch (err: unknown) {
-      if (err instanceof Error && err.name === 'AbortError') return;
-      setError(getFriendlyErrorMessage(err));
-    } finally {
-      setLoading(false);
-    }
-  }, [id]);
+  const {
+    data: product,
+    loading,
+    error,
+    retry: handleRetry,
+  } = useFetch<Product | null>(fetchDetail, {
+    initialData: null,
+    enabled: Boolean(id),
+  });
 
   // ─── STATE A: Initial Loading ────────────────────────────────────
   if (loading) {

@@ -1,6 +1,6 @@
+import { X } from 'lucide-react-native';
 import { type ComponentRef, useCallback, useRef } from 'react';
 import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
-import { X } from 'lucide-react-native';
 
 import { CategoryCard } from '@/components/ui';
 import { Colors, Radius, Spacing, Typography } from '@/constants/theme';
@@ -78,6 +78,7 @@ export function CategoryFilterStrip({
                 const x = e.nativeEvent.layout.x;
                 categoryOffsets.current[category.toLowerCase()] = x;
 
+                //for scrolling to category when selected from homepage
                 if (isSelected && x > 0) {
                   scrollRef.current?.scrollTo({
                     x: Math.max(0, x - Spacing.three),

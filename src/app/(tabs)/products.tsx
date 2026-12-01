@@ -11,22 +11,33 @@ import { CategoryFilterStrip } from '@/features/products/components/CategoryFilt
 import { ProductGrid } from '@/features/products/components/ProductGrid';
 import { ProductGridSkeleton } from '@/features/products/components/ProductGridSkeleton';
 import { SortModal } from '@/features/products/components/SortModal';
-import { useCatalogProducts } from '@/features/products/hooks/useCatalogProducts';
 import { useClientPagination } from '@/features/products/hooks/useClientPagination';
 import { useProductFilters } from '@/features/products/hooks/useProductFilters';
+import { fetchProducts } from '@/features/products/services/productService';
 import { ALL_CATEGORY, getSortLabel } from '@/features/products/types/filter';
+import type { Product } from '@/features/products/types/product';
+import { useFetch } from '@/hooks/useFetch';
+
+const EMPTY_PRODUCTS: Product[] = [];
 
 export default function ProductsScreen() {
   const params = useLocalSearchParams<{ autoFocus?: string }>();
   const [sortModalOpen, setSortModalOpen] = useState<boolean>(false);
 
   // 1. Live catalog data + pull-to-refresh + error recovery
-  const { products, loading, error, refreshing, refresh, retry } =
-    useCatalogProducts();
+  const {
+    data: products,
+    loading,
+    error,
+    refreshing,
+    refresh,
+    retry,
+  } = useFetch<Product[]>(fetchProducts, { initialData: EMPTY_PRODUCTS });
 
   // 2. Combined search, category, and sort state (synced with route params)
   const {
     searchQuery,
+    debouncedSearchQuery,
     setSearchQuery,
     selectedCategory,
     setSelectedCategory,
@@ -37,8 +48,8 @@ export default function ProductsScreen() {
     filteredProducts,
   } = useProductFilters(products);
 
-  // 3. Mobile infinite scroll batching (resets when filterKey changes)
-  const filterKey = `${selectedCategory}-${searchQuery}-${sortBy}`;
+  // 3. Mobile infinite scroll batching (resets when debounced filterKey changes)
+  const filterKey = `${selectedCategory}-${debouncedSearchQuery}-${sortBy}`;
   const {
     paginatedItems: paginatedProducts,
     hasMore,
@@ -132,8 +143,8 @@ export default function ProductsScreen() {
                 variant="empty"
                 title="No products found"
                 message={
-                  searchQuery.trim()
-                    ? `No products matching "${searchQuery}"${
+                  debouncedSearchQuery.trim()
+                    ? `No products matching "${debouncedSearchQuery}"${
                         selectedCategory !== ALL_CATEGORY
                           ? ` in ${selectedCategory}`
                           : ''
