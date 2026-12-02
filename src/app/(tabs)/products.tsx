@@ -43,7 +43,6 @@ export default function ProductsScreen() {
     sortBy,
     setSortBy,
     resetFilters,
-    isFiltered,
     filteredProducts,
   } = useProductFilters(products);
 
@@ -102,9 +101,7 @@ export default function ProductsScreen() {
         <CategoryFilterStrip
           categories={categories}
           selectedCategory={selectedCategory}
-          isFiltered={isFiltered}
           onSelectCategory={setSelectedCategory}
-          onResetFilters={resetFilters}
         />
 
         <View style={styles.metaRow}>
