@@ -5,12 +5,12 @@ import {
   StyleSheet,
 } from 'react-native';
 
-import { ScreenLayout } from '@/components/layout/ScreenLayout';
 import {
   FeaturedProductsSection,
   HeroBanner,
   ShopByCategorySection,
 } from '@/components/home';
+import { ScreenLayout } from '@/components/layout/ScreenLayout';
 import { Colors, Spacing } from '@/constants/theme';
 
 export default function HomeScreen() {
@@ -51,14 +51,14 @@ export default function HomeScreen() {
         {/* Section 1: Hero Banner */}
         <HeroBanner />
 
-        {/* Section 2: Featured Products (Live API items with inline retry) */}
+        {/* Section 2: Shop by Category (Quick 4-icon strip above Featured) */}
+        <ShopByCategorySection />
+
+        {/* Section 3: Featured Products (Live API items with inline retry) */}
         <FeaturedProductsSection
           refreshTrigger={refreshTrigger}
           onRefreshComplete={handleRefreshComplete}
         />
-
-        {/* Section 3: Shop by Category (Interactive filter navigation) */}
-        <ShopByCategorySection />
       </ScrollView>
     </ScreenLayout>
   );
@@ -72,8 +72,8 @@ const styles = StyleSheet.create({
   content: {
     paddingHorizontal: Spacing.three,
     paddingTop: Spacing.three,
-    paddingBottom: Spacing.four,
-    gap: Spacing.four,
+    paddingBottom: Spacing.five,
+    gap: Spacing.xl,
   },
 });
 

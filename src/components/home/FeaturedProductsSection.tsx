@@ -1,17 +1,17 @@
+import { useRouter } from 'expo-router';
+import { ArrowRight } from 'lucide-react-native';
 import {
-  ActivityIndicator,
   Pressable,
   ScrollView,
   StyleSheet,
   Text,
   View,
 } from 'react-native';
-import { useRouter } from 'expo-router';
-import { ArrowRight } from 'lucide-react-native';
 
 import { StatusMessage } from '@/components/ui';
 import { Colors, Spacing, Typography } from '@/constants/theme';
 import { ProductCard } from '@/features/products/components/ProductCard';
+import { ProductCardSkeleton } from '@/features/products/components/ProductCardSkeleton';
 import { fetchProducts } from '@/features/products/services/productService';
 import type { Product } from '@/features/products/types/product';
 import { useFetch } from '@/hooks/useFetch';
@@ -73,11 +73,17 @@ export function FeaturedProductsSection({
         </Pressable>
       </View>
 
-      {/* State A: Loading Indicator */}
+      {/* State A: Horizontal Skeleton Placeholder */}
       {loading && featured.length === 0 ? (
-        <View style={styles.loadingContainer}>
-          <ActivityIndicator size="small" color={Colors.light.primary} />
-        </View>
+        <ScrollView
+          horizontal
+          showsHorizontalScrollIndicator={false}
+          scrollEnabled={false}
+          contentContainerStyle={styles.scrollContent}
+        >
+          <ProductCardSkeleton style={styles.productCard} />
+          <ProductCardSkeleton style={styles.productCard} />
+        </ScrollView>
       ) : error && featured.length === 0 ? (
         /* State B: Graceful Inline Retry (Never leave an awkward blank void on Home) */
         <StatusMessage
@@ -145,10 +151,5 @@ const styles = StyleSheet.create({
   productCard: {
     width: 190,
     maxWidth: 190,
-  },
-  loadingContainer: {
-    height: 180,
-    alignItems: 'center',
-    justifyContent: 'center',
   },
 });

@@ -1,8 +1,15 @@
-import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { useRouter } from 'expo-router';
+import {
+  Gem,
+  Laptop,
+  type LucideIcon,
+  Shirt,
+  ShoppingBag,
+  Tag,
+} from 'lucide-react-native';
+import { Pressable, StyleSheet, Text, View } from 'react-native';
 
-import { Card } from '@/components/ui';
-import { Colors, Spacing, Typography } from '@/constants/theme';
+import { Colors, Radius, Spacing, Typography } from '@/constants/theme';
 import { formatCategoryLabel } from '@/features/products/types/filter';
 
 export type CategoryItem = {
@@ -12,11 +19,18 @@ export type CategoryItem = {
 };
 
 const DEFAULT_CATEGORIES: CategoryItem[] = [
-  { id: '1', name: 'electronics' },
-  { id: '2', name: 'jewelery' },
-  { id: '3', name: "men's clothing" },
-  { id: '4', name: "women's clothing" },
+  { id: '1', name: 'electronics', label: 'Electronics' },
+  { id: '2', name: 'jewelery', label: 'Jewelry' },
+  { id: '3', name: "men's clothing", label: 'Men' },
+  { id: '4', name: "women's clothing", label: 'Women' },
 ];
+
+const CATEGORY_ICONS: Record<string, LucideIcon> = {
+  electronics: Laptop,
+  jewelery: Gem,
+  "men's clothing": Shirt,
+  "women's clothing": ShoppingBag,
+};
 
 type ShopByCategorySectionProps = {
   categories?: CategoryItem[];
@@ -38,26 +52,31 @@ export function ShopByCategorySection({
     <View style={styles.container}>
       <Text style={styles.sectionTitle}>Shop by Category</Text>
 
-      {/* Modern, clean centered category tiles */}
-      <View style={styles.grid}>
-        {categories.map((cat) => (
-          <Pressable
-            key={cat.id}
-            onPress={() => handleSelect(cat.name)}
-            style={({ pressed }) => [
-              styles.cardWrapper,
-              pressed && styles.cardPressed,
-            ]}
-            accessibilityRole="button"
-            accessibilityLabel={`Category ${cat.label ?? formatCategoryLabel(cat.name)}`}
-          >
-            <Card variant="bordered" padding="none" style={styles.card}>
+      <View style={styles.strip}>
+        {categories.map((cat) => {
+          const displayLabel = cat.label ?? formatCategoryLabel(cat.name);
+          const Icon = CATEGORY_ICONS[cat.name.toLowerCase()] ?? Tag;
+
+          return (
+            <Pressable
+              key={cat.id}
+              onPress={() => handleSelect(cat.name)}
+              style={({ pressed }) => [
+                styles.item,
+                pressed && styles.itemPressed,
+              ]}
+              accessibilityRole="button"
+              accessibilityLabel={`Category ${displayLabel}`}
+            >
+              <View style={styles.iconBox}>
+                <Icon size={20} color={Colors.light.primary} strokeWidth={2} />
+              </View>
               <Text style={styles.categoryName} numberOfLines={1}>
-                {cat.label ?? formatCategoryLabel(cat.name)}
+                {displayLabel}
               </Text>
-            </Card>
-          </Pressable>
-        ))}
+            </Pressable>
+          );
+        })}
       </View>
     </View>
   );
@@ -71,31 +90,36 @@ const styles = StyleSheet.create({
     fontSize: Typography.subtitle,
     fontWeight: '700',
     color: Colors.light.text,
-    marginBottom: Spacing.three,
+    marginBottom: Spacing.gap,
   },
-  grid: {
+  strip: {
     flexDirection: 'row',
-    flexWrap: 'wrap',
-    gap: Spacing.two,
     justifyContent: 'space-between',
+    gap: Spacing.two,
   },
-  cardWrapper: {
-    width: '48.5%',
+  item: {
+    flex: 1,
+    alignItems: 'center',
+    gap: Spacing.sm,
   },
-  cardPressed: {
-    opacity: 0.85,
-    transform: [{ scale: 0.985 }],
+  itemPressed: {
+    opacity: 0.75,
+    transform: [{ scale: 0.96 }],
   },
-  card: {
-    height: 50,
+  iconBox: {
+    width: Spacing.huge,
+    height: Spacing.huge,
+    borderRadius: Radius.pill,
+    backgroundColor: Colors.light.promos.blue.bg,
+    borderWidth: 1,
+    borderColor: Colors.light.border,
     alignItems: 'center',
     justifyContent: 'center',
-    paddingHorizontal: Spacing.three,
   },
   categoryName: {
-    fontSize: Typography.small,
-    fontWeight: '700',
+    fontSize: Typography.caption,
+    fontWeight: '600',
     color: Colors.light.text,
-    letterSpacing: 0.2,
+    textAlign: 'center',
   },
 });

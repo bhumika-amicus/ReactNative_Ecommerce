@@ -1,9 +1,13 @@
 import { useEffect, useState } from 'react';
-import { Animated, StyleSheet, View } from 'react-native';
+import { Animated, type StyleProp, StyleSheet, View, type ViewStyle } from 'react-native';
 
 import { Colors, Radius, Spacing } from '@/constants/theme';
 
-export function ProductCardSkeleton() {
+type ProductCardSkeletonProps = {
+  style?: StyleProp<ViewStyle>;
+};
+
+export function ProductCardSkeleton({ style }: ProductCardSkeletonProps) {
   const [opacity] = useState(() => new Animated.Value(0.4));
 
   useEffect(() => {
@@ -27,7 +31,7 @@ export function ProductCardSkeleton() {
   }, [opacity]);
 
   return (
-    <View style={styles.card}>
+    <View style={[styles.card, style]}>
       {/* 1. Image Ghost */}
       <Animated.View style={[styles.imagePlaceholder, { opacity }]} />
 
