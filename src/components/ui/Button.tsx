@@ -11,7 +11,13 @@ import {
 
 import { Colors, Radius, Spacing, Typography } from '@/constants/theme';
 
-export type ButtonVariant = 'primary' | 'secondary' | 'outline' | 'danger' | 'ghost';
+export type ButtonVariant =
+  | 'primary'
+  | 'secondary'
+  | 'outline'
+  | 'success'
+  | 'danger'
+  | 'ghost';
 export type ButtonSize = 'sm' | 'md' | 'lg';
 
 export type ButtonIconProps = {
@@ -28,6 +34,7 @@ export type ButtonProps = {
   loading?: boolean;
   icon?: ReactNode | ((props: ButtonIconProps) => ReactNode);
   style?: StyleProp<ViewStyle>;
+  accessibilityLabel?: string;
   children?: ReactNode;
 };
 
@@ -40,6 +47,7 @@ export function Button({
   loading = false,
   icon,
   style,
+  accessibilityLabel,
   children,
 }: ButtonProps) {
   const isDisabled = disabled || loading;
@@ -67,6 +75,7 @@ export function Button({
       onPress={onPress}
       disabled={isDisabled}
       accessibilityRole="button"
+      accessibilityLabel={accessibilityLabel ?? title}
       accessibilityState={{ disabled: isDisabled, busy: loading }}
     >
       <View style={styles.content}>
@@ -102,6 +111,7 @@ function getTextColor(variant: ButtonVariant, disabled: boolean): string {
 
   switch (variant) {
     case 'primary':
+    case 'success':
     case 'danger':
       return Colors.light.surface;
     case 'outline':
@@ -179,6 +189,10 @@ const variantStyles = StyleSheet.create({
     backgroundColor: Colors.light.danger,
     borderWidth: 0,
   },
+  success: {
+    backgroundColor: Colors.light.success,
+    borderWidth: 0,
+  },
   ghost: {
     backgroundColor: 'transparent',
     borderWidth: 0,
@@ -197,6 +211,9 @@ const pressedVariantStyles = StyleSheet.create({
   },
   danger: {
     backgroundColor: Colors.light.dangerPressed,
+  },
+  success: {
+    backgroundColor: Colors.light.successPressed,
   },
   ghost: {
     backgroundColor: Colors.light.backgroundElement,

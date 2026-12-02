@@ -1,3 +1,4 @@
+import type { ReactNode } from 'react';
 import { useCanGoBack, useRouter } from 'expo-router';
 import { ArrowLeft, Search, ShoppingBag } from 'lucide-react-native';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
@@ -10,6 +11,7 @@ type AppHeaderProps = {
   showBack?: boolean;
   showCart?: boolean;
   showSearch?: boolean;
+  rightAction?: ReactNode;
 };
 
 export function AppHeader({
@@ -17,6 +19,7 @@ export function AppHeader({
   showBack = false,
   showCart = false,
   showSearch = false,
+  rightAction,
 }: AppHeaderProps) {
   const router = useRouter();
   const routerCanGoBack = useCanGoBack();
@@ -64,6 +67,7 @@ export function AppHeader({
       </View>
 
       <View style={styles.rightContainer}>
+        {rightAction}
         {showSearch && (
           <Pressable
             onPress={handleSearch}

@@ -1,10 +1,9 @@
 import { Image } from 'expo-image';
 import { useLocalSearchParams } from 'expo-router';
-import { ShoppingBag, Star } from 'lucide-react-native';
+import { Check, ShoppingBag, Star } from 'lucide-react-native';
 import { useCallback, useState } from 'react';
 import {
   ActivityIndicator,
-  Alert,
   ScrollView,
   StyleSheet,
   Text,
@@ -22,14 +21,17 @@ import {
 } from '@/constants/theme';
 import { MAX_CART_ITEM_QUANTITY, useCart } from '@/context/CartContext';
 import { fetchProductById } from '@/features/products/services/productService';
+import { formatCategoryLabel } from '@/features/products/types/filter';
 import type { Product } from '@/features/products/types/product';
 import { useFetch } from '@/hooks/useFetch';
+import { useTransientFlag } from '@/hooks/useTransientFlag';
 import { formatPrice } from '@/utils/format';
 
 export default function ProductDetailScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const { addToCart } = useCart();
   const [quantity, setQuantity] = useState(1);
+  const { active: isAdded, trigger: triggerAddedFeedback } = useTransientFlag();
 
   const fetchDetail = useCallback(
     (signal: AbortSignal) => fetchProductById(id, signal),
@@ -83,11 +85,7 @@ export default function ProductDetailScreen() {
 
   const handleAddToCart = () => {
     addToCart(product, quantity);
-    Alert.alert(
-      'Added to Cart',
-      `Added ${quantity} ${quantity === 1 ? 'item' : 'items'} of "${product.title}" to your cart.\n\nTotal: ${formatPrice(totalPrice)}`,
-      [{ text: 'OK' }]
-    );
+    triggerAddedFeedback();
   };
 
   // ─── STATE C: Success State with Full Details ────────────────────
@@ -120,7 +118,9 @@ export default function ProductDetailScreen() {
         <View style={styles.infoSection}>
           <View style={styles.metaRow}>
             <View style={styles.categoryPill}>
-              <Text style={styles.categoryText}>{product.category}</Text>
+              <Text style={styles.categoryText}>
+                {formatCategoryLabel(product.category)}
+              </Text>
             </View>
 
             <View style={styles.ratingBadge}>
@@ -171,12 +171,16 @@ export default function ProductDetailScreen() {
 
         <View style={styles.ctaButtonWrapper}>
           <Button
-            title={`Add • ${formatPrice(totalPrice)}`}
-            variant="primary"
+            title={isAdded ? 'Added' : `Add • ${formatPrice(totalPrice)}`}
+            variant={isAdded ? 'success' : 'primary'}
             size="md"
-            icon={({ color, size }) => (
-              <ShoppingBag size={size} color={color} />
-            )}
+            icon={({ color, size }) =>
+              isAdded ? (
+                <Check size={size} color={color} />
+              ) : (
+                <ShoppingBag size={size} color={color} />
+              )
+            }
             onPress={handleAddToCart}
           />
         </View>

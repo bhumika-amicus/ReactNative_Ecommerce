@@ -2,6 +2,7 @@ import { Image } from 'expo-image';
 import { useRouter } from 'expo-router';
 import { Trash2 } from 'lucide-react-native';
 import {
+  Alert,
   FlatList,
   Pressable,
   StyleSheet,
@@ -17,6 +18,7 @@ import {
   MAX_CART_ITEM_QUANTITY,
   useCart,
 } from '@/context/CartContext';
+import { formatCategoryLabel } from '@/features/products/types/filter';
 import { formatPrice } from '@/utils/format';
 
 export default function CartScreen() {
@@ -27,10 +29,37 @@ export default function CartScreen() {
     totalPrice,
     updateQuantity,
     removeFromCart,
+    clearCart,
   } = useCart();
 
   const handleCheckout = () => {
     router.push('/checkout');
+  };
+
+  const confirmClearCart = () => {
+    Alert.alert(
+      'Clear Cart',
+      `Remove all ${cartCount} ${cartCount === 1 ? 'item' : 'items'} from your cart?`,
+      [
+        { text: 'Cancel', style: 'cancel' },
+        { text: 'Clear All', style: 'destructive', onPress: clearCart },
+      ]
+    );
+  };
+
+  const confirmRemove = (item: CartItem) => {
+    Alert.alert(
+      'Remove Item',
+      `Remove "${item.product.title}" from your cart?`,
+      [
+        { text: 'Cancel', style: 'cancel' },
+        {
+          text: 'Remove',
+          style: 'destructive',
+          onPress: () => removeFromCart(item.product.id),
+        },
+      ]
+    );
   };
 
   const renderCartItem = ({ item }: { item: CartItem }) => {
@@ -50,9 +79,11 @@ export default function CartScreen() {
 
           <View style={styles.itemDetails}>
             <View style={styles.itemHeaderRow}>
-              <Text style={styles.itemCategory}>{item.product.category}</Text>
+              <Text style={styles.itemCategory}>
+                {formatCategoryLabel(item.product.category)}
+              </Text>
               <Pressable
-                onPress={() => removeFromCart(item.product.id)}
+                onPress={() => confirmRemove(item)}
                 hitSlop={8}
                 style={styles.removeButton}
                 accessibilityRole="button"
@@ -87,8 +118,24 @@ export default function CartScreen() {
     );
   };
 
+  const clearAllButton =
+    items.length > 0 ? (
+      <Pressable
+        onPress={confirmClearCart}
+        hitSlop={8}
+        style={({ pressed }) => [
+          styles.clearAllButton,
+          pressed && styles.clearAllButtonPressed,
+        ]}
+        accessibilityRole="button"
+        accessibilityLabel="Clear all items from cart"
+      >
+        <Text style={styles.clearAllText}>Clear All</Text>
+      </Pressable>
+    ) : undefined;
+
   return (
-    <ScreenLayout title="My Cart">
+    <ScreenLayout title="My Cart" rightAction={clearAllButton}>
       {items.length === 0 ? (
         <View style={styles.emptyContainer}>
           <StatusMessage
@@ -137,6 +184,19 @@ export default function CartScreen() {
 }
 
 const styles = StyleSheet.create({
+  clearAllButton: {
+    paddingVertical: Spacing.xs,
+    paddingHorizontal: Spacing.sm,
+    borderRadius: Radius.small,
+  },
+  clearAllButtonPressed: {
+    backgroundColor: Colors.light.backgroundElement,
+  },
+  clearAllText: {
+    fontSize: Typography.small,
+    fontWeight: '600',
+    color: Colors.light.danger,
+  },
   container: {
     flex: 1,
     backgroundColor: Colors.light.background,

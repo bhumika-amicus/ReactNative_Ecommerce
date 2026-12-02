@@ -1,4 +1,4 @@
-import type { PropsWithChildren } from 'react';
+import type { PropsWithChildren, ReactNode } from 'react';
 import { type StyleProp, StyleSheet, type ViewStyle } from 'react-native';
 import { type Edge, SafeAreaView } from 'react-native-safe-area-context';
 
@@ -10,6 +10,7 @@ export type ScreenLayoutProps = PropsWithChildren<{
   showBack?: boolean;
   showCart?: boolean;
   showSearch?: boolean;
+  rightAction?: ReactNode;
   edges?: Edge[];
   style?: StyleProp<ViewStyle>;
 }>;
@@ -23,6 +24,7 @@ export function ScreenLayout({
   showBack = false,
   showCart = false,
   showSearch = false,
+  rightAction,
   edges = ['top'],
   style,
   children,
@@ -34,6 +36,7 @@ export function ScreenLayout({
         showBack={showBack}
         showCart={showCart}
         showSearch={showSearch}
+        rightAction={rightAction}
       />
       {children}
     </SafeAreaView>

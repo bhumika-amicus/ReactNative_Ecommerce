@@ -1,7 +1,7 @@
-import { Pressable, StyleProp, StyleSheet, Text, View, ViewStyle } from 'react-native';
 import { Image } from 'expo-image';
 import { useRouter } from 'expo-router';
-import { ShoppingBag, Star } from 'lucide-react-native';
+import { Check, Plus, Star } from 'lucide-react-native';
+import { Pressable, StyleProp, StyleSheet, Text, View, ViewStyle } from 'react-native';
 
 import { Button, Card } from '@/components/ui';
 import {
@@ -13,6 +13,7 @@ import {
 } from '@/constants/theme';
 import { useCart } from '@/context/CartContext';
 import type { Product } from '@/features/products/types/product';
+import { useTransientFlag } from '@/hooks/useTransientFlag';
 import { formatPrice } from '@/utils/format';
 
 type ProductCardProps = {
@@ -23,6 +24,7 @@ type ProductCardProps = {
 export function ProductCard({ product, style }: ProductCardProps) {
   const router = useRouter();
   const { addToCart } = useCart();
+  const { active: isAdded, trigger: triggerAddedFeedback } = useTransientFlag();
 
   const handleCardPress = () => {
     router.push({
@@ -33,6 +35,7 @@ export function ProductCard({ product, style }: ProductCardProps) {
 
   const handleQuickAdd = () => {
     addToCart(product, 1);
+    triggerAddedFeedback();
   };
 
   return (
@@ -75,18 +78,26 @@ export function ProductCard({ product, style }: ProductCardProps) {
 
       {/* Zone 2: Independent Action Row (Price + Add Button - Completely decoupled) */}
       <View style={styles.bottomRow}>
-        <Text style={styles.totalPrice}>
+        <Text style={styles.totalPrice} numberOfLines={1}>
           {formatPrice(product.price)}
         </Text>
 
         <Button
-          title="Add"
-          variant="primary"
+          variant={isAdded ? 'success' : 'primary'}
           size="sm"
-          icon={({ color, size }) => (
-            <ShoppingBag size={size} color={color} />
-          )}
+          icon={({ color, size }) =>
+            isAdded ? (
+              <Check size={size} color={color} strokeWidth={2.5} />
+            ) : (
+              <Plus size={size} color={color} strokeWidth={2.5} />
+            )
+          }
           onPress={handleQuickAdd}
+          accessibilityLabel={
+            isAdded
+              ? `${product.title} added to cart`
+              : `Add ${product.title} to cart`
+          }
           style={styles.addBtn}
         />
       </View>
@@ -155,17 +166,22 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
+    gap: Spacing.xs,
     paddingHorizontal: Spacing.compact,
     paddingBottom: Spacing.compact,
     paddingTop: Spacing.one,
   },
   totalPrice: {
+    flexShrink: 1,
     fontSize: Typography.body,
     fontWeight: '800',
     color: Colors.light.text,
   },
   addBtn: {
-    borderRadius: Radius.button,
-    paddingHorizontal: Spacing.gap,
+    width: Spacing.xxl,
+    height: Spacing.xxl,
+    paddingVertical: Spacing.none,
+    paddingHorizontal: Spacing.none,
+    borderRadius: Radius.pill,
   },
 });
