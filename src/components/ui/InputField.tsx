@@ -1,4 +1,4 @@
-import { type ComponentRef, type Ref, useState } from 'react';
+import { type ComponentRef, type ReactNode, type Ref, useState } from 'react';
 import {
   Pressable,
   StyleSheet,
@@ -17,6 +17,7 @@ export interface InputFieldProps extends TextInputProps {
   helperText?: string;
   required?: boolean;
   onClear?: () => void;
+  rightElement?: ReactNode;
   ref?: Ref<ComponentRef<typeof TextInput>>;
 }
 
@@ -32,6 +33,7 @@ export function InputField({
   value,
   onChangeText,
   onClear,
+  rightElement,
   onFocus,
   onBlur,
   style,
@@ -96,6 +98,8 @@ export function InputField({
             <X size={16} color={Colors.light.textSecondary} />
           </Pressable>
         )}
+
+        {rightElement}
       </View>
 
       {/* Error or Helper Message */}

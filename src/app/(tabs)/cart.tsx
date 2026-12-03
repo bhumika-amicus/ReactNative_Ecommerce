@@ -1,9 +1,11 @@
 import { Image } from 'expo-image';
 import { useRouter } from 'expo-router';
 import { Trash2 } from 'lucide-react-native';
+import { useCallback } from 'react';
 import {
   Alert,
   FlatList,
+  type ListRenderItemInfo,
   Pressable,
   StyleSheet,
   Text,
@@ -47,76 +49,85 @@ export default function CartScreen() {
     );
   };
 
-  const confirmRemove = (item: CartItem) => {
-    Alert.alert(
-      'Remove Item',
-      `Remove "${item.product.title}" from your cart?`,
-      [
-        { text: 'Cancel', style: 'cancel' },
-        {
-          text: 'Remove',
-          style: 'destructive',
-          onPress: () => removeFromCart(item.product.id),
-        },
-      ]
-    );
-  };
+  const confirmRemove = useCallback(
+    (item: CartItem) => {
+      Alert.alert(
+        'Remove Item',
+        `Remove "${item.product.title}" from your cart?`,
+        [
+          { text: 'Cancel', style: 'cancel' },
+          {
+            text: 'Remove',
+            style: 'destructive',
+            onPress: () => removeFromCart(item.product.id),
+          },
+        ]
+      );
+    },
+    [removeFromCart]
+  );
 
-  const renderCartItem = ({ item }: { item: CartItem }) => {
-    const itemSubtotal = item.product.price * item.quantity;
+  const renderCartItem = useCallback(
+    ({ item }: ListRenderItemInfo<CartItem>) => {
+      const itemSubtotal = item.product.price * item.quantity;
 
-    return (
-      <Card variant="elevated" padding="none" style={styles.itemCard}>
-        <View style={styles.itemCardContent}>
-          <View style={styles.imageContainer}>
-            <Image
-              source={{ uri: item.product.image }}
-              style={styles.thumbnail}
-              contentFit="contain"
-              transition={200}
-            />
-          </View>
-
-          <View style={styles.itemDetails}>
-            <View style={styles.itemHeaderRow}>
-              <Text style={styles.itemCategory}>
-                {formatCategoryLabel(item.product.category)}
-              </Text>
-              <Pressable
-                onPress={() => confirmRemove(item)}
-                hitSlop={8}
-                style={styles.removeButton}
-                accessibilityRole="button"
-                accessibilityLabel={`Remove ${item.product.title} from cart`}
-              >
-                <Trash2 size={16} color={Colors.light.danger} />
-              </Pressable>
-            </View>
-
-            <Text style={styles.itemTitle} numberOfLines={2}>
-              {item.product.title}
-            </Text>
-
-            <View style={styles.itemBottomRow}>
-              <Text style={styles.itemPrice}>{formatPrice(itemSubtotal)}</Text>
-
-              <QuantitySelector
-                quantity={item.quantity}
-                onIncrease={() =>
-                  updateQuantity(item.product.id, item.quantity + 1)
-                }
-                onDecrease={() =>
-                  updateQuantity(item.product.id, item.quantity - 1)
-                }
-                min={1}
-                max={MAX_CART_ITEM_QUANTITY}
+      return (
+        <Card variant="elevated" padding="none" style={styles.itemCard}>
+          <View style={styles.itemCardContent}>
+            <View style={styles.imageContainer}>
+              <Image
+                source={{ uri: item.product.image }}
+                style={styles.thumbnail}
+                contentFit="contain"
+                transition={200}
               />
             </View>
+
+            <View style={styles.itemDetails}>
+              <View style={styles.itemHeaderRow}>
+                <Text style={styles.itemCategory}>
+                  {formatCategoryLabel(item.product.category)}
+                </Text>
+                <Pressable
+                  onPress={() => confirmRemove(item)}
+                  hitSlop={8}
+                  style={({ pressed }) => [
+                    styles.removeButton,
+                    pressed && styles.removeButtonPressed,
+                  ]}
+                  accessibilityRole="button"
+                  accessibilityLabel={`Remove ${item.product.title} from cart`}
+                >
+                  <Trash2 size={16} color={Colors.light.danger} />
+                </Pressable>
+              </View>
+
+              <Text style={styles.itemTitle} numberOfLines={2}>
+                {item.product.title}
+              </Text>
+
+              <View style={styles.itemBottomRow}>
+                <Text style={styles.itemPrice}>{formatPrice(itemSubtotal)}</Text>
+
+                <QuantitySelector
+                  quantity={item.quantity}
+                  onIncrease={() =>
+                    updateQuantity(item.product.id, item.quantity + 1)
+                  }
+                  onDecrease={() =>
+                    updateQuantity(item.product.id, item.quantity - 1)
+                  }
+                  min={1}
+                  max={MAX_CART_ITEM_QUANTITY}
+                />
+              </View>
+            </View>
           </View>
-        </View>
-      </Card>
-    );
-  };
+        </Card>
+      );
+    },
+    [confirmRemove, updateQuantity]
+  );
 
   const clearAllButton =
     items.length > 0 ? (
@@ -219,6 +230,9 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     padding: Spacing.three,
     gap: Spacing.three,
+  },
+  removeButtonPressed: {
+    opacity: 0.55,
   },
   imageContainer: {
     width: 80,

@@ -1,0 +1,50 @@
+[
+  {
+    "id": "usr_1",
+    "name": "Bhumika Deshmukh",
+    "email": "bhumika@example.com",
+    "password": "password123",
+    "phone": "+91 98765 43210",
+    "savedAddress": {
+      "recipientName": "Bhumika Deshmukh",
+      "street": "123 Park Avenue, Apt 4B",
+      "city": "Mumbai",
+      "state": "Maharashtra",
+      "postalCode": "400001",
+      "phone": "+91 98765 43210"
+    },
+    "recentOrders": [
+      {
+        "id": "TRD-84920",
+        "date": "Nov 26, 2026",
+        "itemCount": 2,
+        "shippingMethod": "Standard Delivery",
+        "total": 149.95
+      }
+    ]
+  },
+  {
+    "id": "usr_2",
+    "name": "Aarav Sharma",
+    "email": "aarav@example.com",
+    "password": "password123",
+    "phone": "+91 91234 56789",
+    "savedAddress": {
+      "recipientName": "Aarav Sharma",
+      "street": "42 MG Road, Suite 12",
+      "city": "Bengaluru",
+      "state": "Karnataka",
+      "postalCode": "560001",
+      "phone": "+91 91234 56789"
+    },
+    "recentOrders": [
+      {
+        "id": "TRD-90314",
+        "date": "Dec 01, 2026",
+        "itemCount": 1,
+        "shippingMethod": "Express Delivery",
+        "total": 89.0
+      }
+    ]
+  }
+]

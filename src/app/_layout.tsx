@@ -5,6 +5,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { StatusMessage } from '@/components/ui';
 import { Colors } from '@/constants/theme';
+import { AuthProvider } from '@/context/AuthContext';
 import { CartProvider } from '@/context/CartContext';
 
 /**
@@ -33,22 +34,25 @@ export function ErrorBoundary({ error, retry }: ErrorBoundaryProps) {
 
 export default function RootLayout() {
   return (
-    <CartProvider>
-      <StatusBar style="dark" />
+    <AuthProvider>
+      <CartProvider>
+        <StatusBar style="dark" />
 
-      <Stack
-        screenOptions={{
-          headerShown: false,
-          contentStyle: {
-            backgroundColor: Colors.light.background,
-          },
-        }}
-      >
-        <Stack.Screen name="(tabs)" />
-        <Stack.Screen name="product/[id]" />
-        <Stack.Screen name="checkout" />
-      </Stack>
-    </CartProvider>
+        <Stack
+          screenOptions={{
+            headerShown: false,
+            contentStyle: {
+              backgroundColor: Colors.light.background,
+            },
+          }}
+        >
+          <Stack.Screen name="(tabs)" />
+          <Stack.Screen name="product/[id]" />
+          <Stack.Screen name="checkout" />
+          <Stack.Screen name="login" />
+        </Stack>
+      </CartProvider>
+    </AuthProvider>
   );
 }
 

@@ -1,5 +1,6 @@
 import { type ComponentRef, useRef, useState } from 'react';
 import {
+  ActivityIndicator,
   Keyboard,
   KeyboardAvoidingView,
   Platform,
@@ -9,7 +10,7 @@ import {
   TextInput,
   View,
 } from 'react-native';
-import { useRouter } from 'expo-router';
+import { Redirect, useRouter } from 'expo-router';
 
 import { ScreenLayout } from '@/components/layout/ScreenLayout';
 import {
@@ -20,8 +21,10 @@ import {
   StatusMessage,
 } from '@/components/ui';
 import { Colors, Spacing, Typography } from '@/constants/theme';
+import { useAuth } from '@/context/AuthContext';
 import { useCart } from '@/context/CartContext';
 import { OrderSuccessModal } from '@/features/checkout/components/OrderSuccessModal';
+import { OrderSummaryCard } from '@/features/checkout/components/OrderSummaryCard';
 import {
   type CheckoutFormData,
   type FormErrors,
@@ -48,10 +51,39 @@ const INITIAL_FORM_DATA: CheckoutFormData = {
 
 export default function CheckoutScreen() {
   const router = useRouter();
+  const { user, isAuthenticated, isLoading: authLoading } = useAuth();
   const { cartCount, totalPrice, clearCart } = useCart();
 
-  // 1. Consolidated Form & Validation State
-  const [formData, setFormData] = useState<CheckoutFormData>(INITIAL_FORM_DATA);
+  // 1. Consolidated Form & Validation State (pre-filled from signed-in user)
+  const [prevUserId, setPrevUserId] = useState<string | null>(user?.id ?? null);
+  const [formData, setFormData] = useState<CheckoutFormData>(() =>
+    user
+      ? {
+          ...INITIAL_FORM_DATA,
+          fullName: user.savedAddress.recipientName,
+          email: user.email,
+          address: user.savedAddress.street,
+          city: user.savedAddress.city,
+          postalCode: user.savedAddress.postalCode,
+          phone: user.savedAddress.phone,
+        }
+      : INITIAL_FORM_DATA
+  );
+
+  if ((user?.id ?? null) !== prevUserId) {
+    setPrevUserId(user?.id ?? null);
+    if (user) {
+      setFormData((prev) => ({
+        ...prev,
+        fullName: prev.fullName || user.savedAddress.recipientName,
+        email: prev.email || user.email,
+        address: prev.address || user.savedAddress.street,
+        city: prev.city || user.savedAddress.city,
+        postalCode: prev.postalCode || user.savedAddress.postalCode,
+        phone: prev.phone || user.savedAddress.phone,
+      }));
+    }
+  }
   const [errors, setErrors] = useState<FormErrors>({});
   const [hasAttemptedSubmit, setHasAttemptedSubmit] = useState(false);
   const [orderConfirmed, setOrderConfirmed] = useState(false);
@@ -141,6 +173,20 @@ export default function CheckoutScreen() {
         />
       </ScreenLayout>
     );
+  }
+
+  if (authLoading) {
+    return (
+      <ScreenLayout title="Checkout" showBack edges={['top', 'bottom']}>
+        <View style={styles.authLoadingContainer}>
+          <ActivityIndicator size="large" color={Colors.light.primary} />
+        </View>
+      </ScreenLayout>
+    );
+  }
+
+  if (!isAuthenticated) {
+    return <Redirect href="/login?redirect=/checkout" />;
   }
 
   return (
@@ -252,38 +298,12 @@ export default function CheckoutScreen() {
           </Card>
 
           {/* Section 3: Price Breakdown */}
-          <Card variant="elevated" style={styles.cardSection}>
-            <View style={styles.sectionHeader}>
-              <Text style={styles.sectionTitle}>Order Summary</Text>
-            </View>
-
-            <View style={styles.summaryRow}>
-              <Text style={styles.summaryLabel}>
-                Items Subtotal ({cartCount}{' '}
-                {cartCount === 1 ? 'item' : 'items'})
-              </Text>
-              <Text style={styles.summaryValue}>{formatPrice(totalPrice)}</Text>
-            </View>
-
-            <View style={styles.summaryRow}>
-              <Text style={styles.summaryLabel}>Shipping & Handling</Text>
-              <Text
-                style={[
-                  styles.summaryValue,
-                  shippingCost === 0 && styles.freeShippingText,
-                ]}
-              >
-                {shippingCost === 0 ? 'FREE' : formatPrice(shippingCost)}
-              </Text>
-            </View>
-
-            <View style={styles.divider} />
-
-            <View style={styles.summaryRow}>
-              <Text style={styles.totalLabel}>Total</Text>
-              <Text style={styles.totalValue}>{formatPrice(grandTotal)}</Text>
-            </View>
-          </Card>
+          <OrderSummaryCard
+            cartCount={cartCount}
+            subtotal={totalPrice}
+            shippingCost={shippingCost}
+            grandTotal={grandTotal}
+          />
 
           {/* Place Order CTA */}
           <Button
@@ -317,6 +337,12 @@ const styles = StyleSheet.create({
     flex: 1,
     backgroundColor: Colors.light.background,
   },
+  authLoadingContainer: {
+    flex: 1,
+    backgroundColor: Colors.light.background,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
   scrollContent: {
     padding: Spacing.three,
     gap: Spacing.three,
@@ -345,39 +371,6 @@ const styles = StyleSheet.create({
   },
   col: {
     flex: 1,
-  },
-  summaryRow: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    alignItems: 'center',
-  },
-  summaryLabel: {
-    fontSize: Typography.regular,
-    color: Colors.light.textSecondary,
-  },
-  summaryValue: {
-    fontSize: Typography.regular,
-    fontWeight: '600',
-    color: Colors.light.text,
-  },
-  freeShippingText: {
-    color: Colors.light.success,
-    fontWeight: '700',
-  },
-  divider: {
-    height: 1,
-    backgroundColor: Colors.light.border,
-    marginVertical: Spacing.xs,
-  },
-  totalLabel: {
-    fontSize: Typography.subtitle,
-    fontWeight: '700',
-    color: Colors.light.text,
-  },
-  totalValue: {
-    fontSize: Typography.heading,
-    fontWeight: '800',
-    color: Colors.light.primary,
   },
   submitButton: {
     width: '100%',
