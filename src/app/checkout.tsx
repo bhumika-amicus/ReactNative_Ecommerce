@@ -1,4 +1,4 @@
-import { type ComponentRef, useRef, useState } from 'react';
+import { type ComponentRef, useRef } from 'react';
 import {
   ActivityIndicator,
   Keyboard,
@@ -25,72 +25,29 @@ import { useAuth } from '@/context/AuthContext';
 import { useCart } from '@/context/CartContext';
 import { OrderSuccessModal } from '@/features/checkout/components/OrderSuccessModal';
 import { OrderSummaryCard } from '@/features/checkout/components/OrderSummaryCard';
-import {
-  type CheckoutFormData,
-  type FormErrors,
-  SHIPPING_OPTIONS,
-  SHIPPING_RATES,
-} from '@/features/checkout/types/checkout';
-import {
-  type CheckoutTextField,
-  trimCheckoutFormData,
-  validateCheckoutField,
-  validateCheckoutForm,
-} from '@/features/checkout/utils/validateCheckout';
+import { useCheckoutForm } from '@/features/checkout/hooks/useCheckoutForm';
+import { SHIPPING_OPTIONS } from '@/features/checkout/types/checkout';
 import { formatPrice } from '@/utils/format';
-
-const INITIAL_FORM_DATA: CheckoutFormData = {
-  fullName: '',
-  email: '',
-  address: '',
-  city: '',
-  postalCode: '',
-  phone: '',
-  shippingMethod: 'standard',
-};
 
 export default function CheckoutScreen() {
   const router = useRouter();
-  const { user, isAuthenticated, isLoading: authLoading } = useAuth();
-  const { cartCount, totalPrice, clearCart } = useCart();
+  const { isAuthenticated, isLoading: authLoading } = useAuth();
+  const { cartCount, totalPrice } = useCart();
 
-  // 1. Consolidated Form & Validation State (pre-filled from signed-in user)
-  const [prevUserId, setPrevUserId] = useState<string | null>(user?.id ?? null);
-  const [formData, setFormData] = useState<CheckoutFormData>(() =>
-    user
-      ? {
-          ...INITIAL_FORM_DATA,
-          fullName: user.savedAddress.recipientName,
-          email: user.email,
-          address: user.savedAddress.street,
-          city: user.savedAddress.city,
-          postalCode: user.savedAddress.postalCode,
-          phone: user.savedAddress.phone,
-        }
-      : INITIAL_FORM_DATA
-  );
+  const {
+    formData,
+    shippingCost,
+    grandTotal,
+    selectedShippingOption,
+    orderConfirmed,
+    confirmedOrderId,
+    confirmedTotal,
+    updateField,
+    bindField,
+    handlePlaceOrder,
+    handleFinishShopping,
+  } = useCheckoutForm();
 
-  if ((user?.id ?? null) !== prevUserId) {
-    setPrevUserId(user?.id ?? null);
-    if (user) {
-      setFormData((prev) => ({
-        ...prev,
-        fullName: prev.fullName || user.savedAddress.recipientName,
-        email: prev.email || user.email,
-        address: prev.address || user.savedAddress.street,
-        city: prev.city || user.savedAddress.city,
-        postalCode: prev.postalCode || user.savedAddress.postalCode,
-        phone: prev.phone || user.savedAddress.phone,
-      }));
-    }
-  }
-  const [errors, setErrors] = useState<FormErrors>({});
-  const [hasAttemptedSubmit, setHasAttemptedSubmit] = useState(false);
-  const [orderConfirmed, setOrderConfirmed] = useState(false);
-  const [confirmedOrderId, setConfirmedOrderId] = useState('');
-  const [confirmedTotal, setConfirmedTotal] = useState(0);
-
-  // 2. Local Input Refs for Fast Mobile Keyboard Next-Chaining
   const emailRef = useRef<ComponentRef<typeof TextInput>>(null);
   const addressRef = useRef<ComponentRef<typeof TextInput>>(null);
   const cityRef = useRef<ComponentRef<typeof TextInput>>(null);
@@ -98,66 +55,10 @@ export default function CheckoutScreen() {
   const phoneRef = useRef<ComponentRef<typeof TextInput>>(null);
   const scrollRef = useRef<ComponentRef<typeof ScrollView>>(null);
 
-  // 3. Dynamic Price Calculation
-  const shippingCost = SHIPPING_RATES[formData.shippingMethod];
-  const grandTotal = totalPrice + shippingCost;
-  const selectedShippingOption = SHIPPING_OPTIONS.find(
-    (o) => o.value === formData.shippingMethod
-  );
-
-  // 4. Unified Field Updater, Gentle onBlur Validator & Binding Helper
-  const updateField = <K extends keyof CheckoutFormData>(
-    field: K,
-    value: CheckoutFormData[K]
-  ) => {
-    setFormData((prev) => ({ ...prev, [field]: value }));
-    if (errors[field]) {
-      setErrors((prev) => ({ ...prev, [field]: undefined }));
-    }
-  };
-
-  const handleFieldBlur = (field: CheckoutTextField) => {
-    const value = formData[field];
-    // Validate on blur if user typed something, or once they attempted submit
-    if (!value.trim() && !hasAttemptedSubmit) return;
-
-    const fieldError = validateCheckoutField(field, value);
-    setErrors((prev) => ({ ...prev, [field]: fieldError }));
-  };
-
-  const bindField = (field: CheckoutTextField) => ({
-    value: formData[field],
-    onChangeText: (text: string) => updateField(field, text),
-    onBlur: () => handleFieldBlur(field),
-    onClear: () => updateField(field, ''),
-    error: errors[field],
-    required: true,
-  });
-
-  // 5. Submit Order Handler
-  const handlePlaceOrder = () => {
-    Keyboard.dismiss();
-    const trimmedData = trimCheckoutFormData(formData);
-    const validationErrors = validateCheckoutForm(trimmedData);
-
-    if (Object.keys(validationErrors).length > 0) {
-      setHasAttemptedSubmit(true);
-      setErrors(validationErrors);
+  const handleSubmit = () => {
+    handlePlaceOrder(() => {
       scrollRef.current?.scrollTo({ y: 0, animated: true });
-      return;
-    }
-
-    setFormData(trimmedData);
-    const randomId = `#TRD-${Math.floor(10000 + Math.random() * 90000)}`;
-    setConfirmedTotal(grandTotal);
-    setConfirmedOrderId(randomId);
-    setOrderConfirmed(true);
-    clearCart();
-  };
-
-  const handleFinishShopping = () => {
-    setOrderConfirmed(false);
-    router.replace('/(tabs)/products');
+    });
   };
 
   if (cartCount === 0 && !orderConfirmed) {
@@ -310,7 +211,7 @@ export default function CheckoutScreen() {
             title={`Place Order • ${formatPrice(grandTotal)}`}
             variant="primary"
             size="lg"
-            onPress={handlePlaceOrder}
+            onPress={handleSubmit}
             style={styles.submitButton}
           />
         </ScrollView>
