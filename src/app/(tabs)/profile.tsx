@@ -1,12 +1,15 @@
+import { Image } from 'expo-image';
 import {
   ActivityIndicator,
   Alert,
+  Pressable,
   ScrollView,
   StyleSheet,
   Text,
   View,
 } from 'react-native';
 import {
+  Camera,
   LogOut,
   Mail,
   MapPin,
@@ -20,10 +23,60 @@ import { Button, Card } from '@/components/ui';
 import { Colors, Radius, Spacing, Typography } from '@/constants/theme';
 import { useAuth } from '@/context/AuthContext';
 import { LoginForm } from '@/features/auth/components/LoginForm';
+import { useImagePicker } from '@/hooks/useImagePicker';
 import { formatPrice } from '@/utils/format';
 
 export default function ProfileScreen() {
-  const { user, isLoading, logout } = useAuth();
+  const { user, isLoading, logout, updateAvatar } = useAuth();
+  const { isPicking, takePhoto, pickFromLibrary } = useImagePicker();
+
+  const handleAvatarPress = () => {
+    if (!user || isPicking) return;
+
+    const handlePick = async (picker: () => Promise<string | null>) => {
+      const uri = await picker();
+      if (uri) {
+        await updateAvatar(uri);
+      }
+    };
+
+    const options: {
+      text: string;
+      style?: 'cancel' | 'default' | 'destructive';
+      onPress?: () => void;
+    }[] = [
+      {
+        text: 'Take Photo',
+        onPress: () => {
+          void handlePick(takePhoto);
+        },
+      },
+      {
+        text: 'Choose from Library',
+        onPress: () => {
+          void handlePick(pickFromLibrary);
+        },
+      },
+    ];
+
+    if (user.avatarUri) {
+      options.push({
+        text: 'Remove Photo',
+        style: 'destructive',
+        onPress: () => {
+          void updateAvatar(null);
+        },
+      });
+    }
+
+    options.push({ text: 'Cancel', style: 'cancel' });
+
+    Alert.alert(
+      'Profile Photo',
+      'Choose how you would like to update your profile picture.',
+      options
+    );
+  };
 
   const handleLogout = () => {
     Alert.alert('Log Out', 'Are you sure you want to log out?', [
@@ -66,9 +119,32 @@ export default function ProfileScreen() {
       >
         {/* Section 1: User Card */}
         <Card variant="elevated" style={styles.userCard}>
-          <View style={styles.avatarCircle}>
-            <UserIcon size={32} color={Colors.light.primary} />
-          </View>
+          <Pressable
+            onPress={handleAvatarPress}
+            disabled={isPicking}
+            style={({ pressed }) => [
+              styles.avatarPressable,
+              pressed && styles.avatarPressed,
+            ]}
+            accessibilityRole="button"
+            accessibilityLabel="Change profile photo"
+          >
+            <View style={styles.avatarCircle}>
+              {user.avatarUri ? (
+                <Image
+                  source={{ uri: user.avatarUri }}
+                  style={styles.avatarImage}
+                  contentFit="cover"
+                  transition={200}
+                />
+              ) : (
+                <UserIcon size={32} color={Colors.light.primary} />
+              )}
+            </View>
+            <View style={styles.cameraBadge}>
+              <Camera size={12} color={Colors.light.textInverse} />
+            </View>
+          </Pressable>
 
           <View style={styles.userInfo}>
             <Text style={styles.userName}>{user.name}</Text>
@@ -192,13 +268,37 @@ const styles = StyleSheet.create({
     padding: Spacing.three,
     gap: Spacing.three,
   },
+  avatarPressable: {
+    position: 'relative',
+  },
+  avatarPressed: {
+    opacity: 0.85,
+  },
   avatarCircle: {
-    width: 64,
-    height: 64,
+    width: Spacing.massive,
+    height: Spacing.massive,
     borderRadius: Radius.pill,
     backgroundColor: Colors.light.promos.blue.bg,
     justifyContent: 'center',
     alignItems: 'center',
+    overflow: 'hidden',
+  },
+  avatarImage: {
+    width: '100%',
+    height: '100%',
+  },
+  cameraBadge: {
+    position: 'absolute',
+    right: 0,
+    bottom: 0,
+    width: Spacing.xl,
+    height: Spacing.xl,
+    borderRadius: Radius.pill,
+    backgroundColor: Colors.light.primary,
+    borderWidth: 2,
+    borderColor: Colors.light.surface,
+    alignItems: 'center',
+    justifyContent: 'center',
   },
   userInfo: {
     flex: 1,

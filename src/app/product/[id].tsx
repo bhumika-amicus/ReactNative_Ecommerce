@@ -3,7 +3,6 @@ import { useLocalSearchParams } from 'expo-router';
 import { Check, ShoppingBag, Star } from 'lucide-react-native';
 import { useCallback, useState } from 'react';
 import {
-  ActivityIndicator,
   ScrollView,
   StyleSheet,
   Text,
@@ -20,6 +19,7 @@ import {
   Typography,
 } from '@/constants/theme';
 import { MAX_CART_ITEM_QUANTITY, useCart } from '@/context/CartContext';
+import { ProductDetailSkeleton } from '@/features/products/components/ProductDetailSkeleton';
 import { fetchProductById } from '@/features/products/services/productService';
 import { formatCategoryLabel } from '@/features/products/types/filter';
 import type { Product } from '@/features/products/types/product';
@@ -52,10 +52,7 @@ export default function ProductDetailScreen() {
   if (loading) {
     return (
       <ScreenLayout title="Product Details" showBack showCart>
-        <View style={styles.centeredContainer}>
-          <ActivityIndicator size="large" color={Colors.light.primary} />
-          <Text style={styles.loadingText}>Fetching product details...</Text>
-        </View>
+        <ProductDetailSkeleton />
       </ScreenLayout>
     );
   }
@@ -317,11 +314,5 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
     paddingHorizontal: Spacing.four,
-  },
-  loadingText: {
-    marginTop: Spacing.gap,
-    fontSize: Typography.small,
-    color: Colors.light.textSecondary,
-    fontWeight: '500',
   },
 });

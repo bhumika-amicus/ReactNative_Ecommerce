@@ -11,9 +11,6 @@ type OrderSummaryCardProps = {
   grandTotal: number;
 };
 
-/**
- * Reusable price breakdown card for Checkout.
- */
 export function OrderSummaryCard({
   cartCount,
   subtotal,

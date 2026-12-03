@@ -116,8 +116,8 @@ const styles = StyleSheet.create({
     color: Colors.light.text,
   },
   closeBtn: {
-    width: 32,
-    height: 32,
+    width: Spacing.xxl,
+    height: Spacing.xxl,
     borderRadius: Radius.pill,
     backgroundColor: Colors.light.backgroundElement,
     alignItems: 'center',

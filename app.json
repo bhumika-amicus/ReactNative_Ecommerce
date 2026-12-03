@@ -33,6 +33,13 @@
           "image": "./assets/images/splash-icon.png",
           "imageWidth": 76
         }
+      ],
+      [
+        "expo-image-picker",
+        {
+          "photosPermission": "Allow Trendify to access your photos to update your profile picture.",
+          "cameraPermission": "Allow Trendify to access your camera to take a profile photo."
+        }
       ]
     ],
     "experiments": {

@@ -9,7 +9,7 @@ import {
   FeaturedProductsSection,
   HeroBanner,
   ShopByCategorySection,
-} from '@/components/home';
+} from '@/features/home/components';
 import { ScreenLayout } from '@/components/layout/ScreenLayout';
 import { Colors, Spacing } from '@/constants/theme';
 

@@ -47,13 +47,7 @@ export function useProductFilters(products: Product[]) {
     setSortBy(null);
   }, []);
 
-  // 4. Flag indicating whether any non-default filter is currently active
-  const isFiltered =
-    searchQuery.trim() !== '' ||
-    selectedCategory !== ALL_CATEGORY ||
-    sortBy !== null;
-
-  // 5. Memoized filter and sort execution (runs on debounced query, not every keystroke)
+  // 4. Memoized filter and sort execution (runs on debounced query, not every keystroke)
   const filteredProducts = useMemo(() => {
     return filterAndSortProducts(products, {
       searchQuery: effectiveSearchQuery,
@@ -71,7 +65,6 @@ export function useProductFilters(products: Product[]) {
     sortBy,
     setSortBy,
     resetFilters,
-    isFiltered,
     filteredProducts,
   };
 }
