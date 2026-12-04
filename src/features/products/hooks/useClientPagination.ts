@@ -44,6 +44,7 @@ export function useClientPagination<T>(
     setIsLoadingMore(true);
     loadMoreTimerRef.current = setTimeout(() => {
       loadMoreTimerRef.current = null;
+      // Increase the display limit by the page size after a short delay to simulate loading until displayLimit >= items.length (hasMore = false).
       setDisplayLimit((prev) => prev + pageSize);
       setIsLoadingMore(false);
     }, LOAD_MORE_DELAY_MS);

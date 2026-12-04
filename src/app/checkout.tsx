@@ -1,3 +1,4 @@
+import { Redirect, useRouter } from 'expo-router';
 import { type ComponentRef, useRef } from 'react';
 import {
   ActivityIndicator,
@@ -10,7 +11,6 @@ import {
   TextInput,
   View,
 } from 'react-native';
-import { Redirect, useRouter } from 'expo-router';
 
 import { ScreenLayout } from '@/components/layout/ScreenLayout';
 import {
@@ -76,6 +76,7 @@ export default function CheckoutScreen() {
     );
   }
 
+  // Handle authentication loading state and redirect if not authenticated
   if (authLoading) {
     return (
       <ScreenLayout title="Checkout" showBack edges={['top', 'bottom']}>
@@ -86,6 +87,7 @@ export default function CheckoutScreen() {
     );
   }
 
+  // Redirect to login if the user is not authenticated
   if (!isAuthenticated) {
     return <Redirect href="/login?redirect=/checkout" />;
   }

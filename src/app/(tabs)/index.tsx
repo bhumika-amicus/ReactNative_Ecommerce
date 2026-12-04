@@ -1,17 +1,8 @@
-import { useCallback, useState } from 'react';
-import {
-  RefreshControl,
-  ScrollView,
-  StyleSheet,
-} from 'react-native';
-
-import {
-  FeaturedProductsSection,
-  HeroBanner,
-  ShopByCategorySection,
-} from '@/features/home/components';
 import { ScreenLayout } from '@/components/layout/ScreenLayout';
 import { Colors, Spacing } from '@/constants/theme';
+import { FeaturedProductsSection, HeroBanner, ShopByCategorySection } from '@/features/home/components';
+import { useCallback, useState } from 'react';
+import { RefreshControl, ScrollView, StyleSheet } from 'react-native';
 
 export default function HomeScreen() {
   const [refreshing, setRefreshing] = useState(false);
