@@ -1,5 +1,6 @@
 import { useRouter } from 'expo-router';
 import {
+  ArrowRight,
   type LucideIcon,
   Shirt,
   ShoppingBag,
@@ -50,7 +51,20 @@ export function ShopByCategorySection({
 
   return (
     <View style={styles.container}>
-      <Text style={styles.sectionTitle}>Shop by Category</Text>
+      <View style={styles.header}>
+        <Text style={styles.sectionTitle}>Shop by Category</Text>
+
+        <Pressable
+          onPress={() => router.push('/products')}
+          hitSlop={8}
+          style={styles.seeAllBtn}
+          accessibilityRole="button"
+          accessibilityLabel="See all categories"
+        >
+          <Text style={styles.seeAllText}>See All</Text>
+          <ArrowRight size={14} color={Colors.light.primary} />
+        </Pressable>
+      </View>
 
       <View style={styles.strip}>
         {categories.map((cat) => {
@@ -86,11 +100,26 @@ export default ShopByCategorySection;
 
 const styles = StyleSheet.create({
   container: {},
+  header: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    marginBottom: Spacing.gap,
+  },
   sectionTitle: {
     fontSize: Typography.subtitle,
     fontWeight: '700',
     color: Colors.light.text,
-    marginBottom: Spacing.gap,
+  },
+  seeAllBtn: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: Spacing.xs,
+  },
+  seeAllText: {
+    fontSize: Typography.small,
+    fontWeight: '600',
+    color: Colors.light.primary,
   },
   strip: {
     flexDirection: 'row',
