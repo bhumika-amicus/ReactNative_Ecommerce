@@ -1,4 +1,4 @@
-import { useCallback } from 'react';
+import { type ComponentRef, useCallback, useEffect, useRef } from 'react';
 import {
   ActivityIndicator,
   FlatList,
@@ -22,6 +22,7 @@ type ProductGridProps = {
   onLoadMore?: () => void;
   isLoadingMore?: boolean;
   hasMore?: boolean;
+  scrollResetKey?: string;
 };
 
 export function ProductGrid({
@@ -32,7 +33,14 @@ export function ProductGrid({
   onLoadMore,
   isLoadingMore = false,
   hasMore = false,
+  scrollResetKey,
 }: ProductGridProps) {
+  const listRef = useRef<ComponentRef<typeof FlatList<Product>>>(null);
+
+  useEffect(() => {
+    if (scrollResetKey === undefined) return;
+    listRef.current?.scrollToOffset({ offset: 0, animated: false });
+  }, [scrollResetKey]);
   /**
    * Day 6 Optimization: Memoize renderItem to prevent re-allocating a new anonymous
    * function on every parent render or scroll tick, allowing FlatList to recycle cells smoothly.
@@ -81,6 +89,7 @@ export function ProductGrid({
 
   return (
     <FlatList
+      ref={listRef}
       data={products}
       renderItem={renderItem}
       keyExtractor={keyExtractor}

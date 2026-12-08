@@ -13,6 +13,7 @@ import { Colors, Spacing, Typography } from '@/constants/theme';
 import { ProductCard } from '@/features/products/components/ProductCard';
 import { ProductCardSkeleton } from '@/features/products/components/ProductCardSkeleton';
 import { fetchProducts } from '@/features/products/services/productService';
+import { ALL_CATEGORY } from '@/features/products/types/filter';
 import type { Product } from '@/features/products/types/product';
 import { useFetch } from '@/hooks/useFetch';
 
@@ -63,7 +64,12 @@ export function FeaturedProductsSection({
         </View>
 
         <Pressable
-          onPress={() => router.navigate('/products')}
+          onPress={() =>
+            router.navigate({
+              pathname: '/products',
+              params: { category: ALL_CATEGORY },
+            })
+          }
           hitSlop={8}
           style={styles.seeAllBtn}
           accessibilityRole="button"

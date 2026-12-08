@@ -132,6 +132,7 @@ export default function ProductsScreen() {
             onLoadMore={loadMore}
             isLoadingMore={isLoadingMore}
             hasMore={hasMore}
+            scrollResetKey={filterKey}
             ListEmptyComponent={
               <StatusMessage
                 variant="empty"

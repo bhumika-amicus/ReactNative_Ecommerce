@@ -23,17 +23,14 @@ export function useProductFilters(products: Product[]) {
     search: params.search,
   });
 
-  if (
-    params.category !== prevParams.category ||
-    params.search !== prevParams.search
-  ) {
-    setPrevParams({ category: params.category, search: params.search });
-    if (params.category !== undefined) {
-      setSelectedCategory(params.category);
-    }
-    if (params.search !== undefined) {
-      setSearchQuery(params.search);
-    }
+  if (params.category !== prevParams.category) {
+    setPrevParams((prev) => ({ ...prev, category: params.category }));
+    setSelectedCategory(params.category ?? ALL_CATEGORY);
+  }
+
+  if (params.search !== prevParams.search) {
+    setPrevParams((prev) => ({ ...prev, search: params.search }));
+    setSearchQuery(params.search ?? '');
   }
 
   const debouncedSearch = useDebounce(searchQuery);
