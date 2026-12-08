@@ -1,6 +1,7 @@
 import { Image } from 'expo-image';
 import { useRouter } from 'expo-router';
 import { Check, ShoppingCart, Star } from 'lucide-react-native';
+import { memo } from 'react';
 import { Pressable, StyleProp, StyleSheet, Text, View, ViewStyle } from 'react-native';
 
 import { Button, Card } from '@/components/ui';
@@ -21,7 +22,10 @@ type ProductCardProps = {
   style?: StyleProp<ViewStyle>;
 };
 
-export function ProductCard({ product, style }: ProductCardProps) {
+export const ProductCard = memo(function ProductCard({
+  product,
+  style,
+}: ProductCardProps) {
   const router = useRouter();
   const { addToCart } = useCart();
   const { active: isAdded, trigger: triggerAddedFeedback } = useTransientFlag();
@@ -104,7 +108,7 @@ export function ProductCard({ product, style }: ProductCardProps) {
       </View>
     </Card>
   );
-}
+});
 
 export default ProductCard;
 

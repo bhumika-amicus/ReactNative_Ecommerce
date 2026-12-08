@@ -129,6 +129,8 @@ export default function CartScreen() {
     [confirmRemove, updateQuantity]
   );
 
+  const keyExtractor = useCallback((item: CartItem) => item.product.id, []);
+
   const clearAllButton =
     items.length > 0 ? (
       <Pressable
@@ -161,7 +163,7 @@ export default function CartScreen() {
         <View style={styles.container}>
           <FlatList
             data={items}
-            keyExtractor={(item) => item.product.id}
+            keyExtractor={keyExtractor}
             renderItem={renderCartItem}
             contentContainerStyle={styles.listContent}
             showsVerticalScrollIndicator={false}
