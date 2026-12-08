@@ -5,6 +5,7 @@ import { Pressable, StyleSheet, Text, View } from 'react-native';
 
 import { Colors, Radius, Spacing, Typography } from '@/constants/theme';
 import { useCart } from '@/context/CartContext';
+import { formatBadgeCount } from '@/utils/format';
 
 type AppHeaderProps = {
   title: string;
@@ -34,15 +35,17 @@ export function AppHeader({
   };
 
   const handleSearch = () => {
-    router.push({
+    router.navigate({
       pathname: '/products',
       params: { autoFocus: 'true' },
     });
   };
 
   const handleCart = () => {
-    router.push('/cart');
+    router.navigate('/cart');
   };
+
+  const badgeText = formatBadgeCount(cartCount);
 
   return (
     <View style={styles.header}>
@@ -92,11 +95,9 @@ export function AppHeader({
             accessibilityLabel={`Shopping cart, ${cartCount} items`}
           >
             <ShoppingBag size={22} color={Colors.light.text} />
-            {cartCount > 0 && (
+            {badgeText && (
               <View style={styles.badge}>
-                <Text style={styles.badgeText}>
-                  {cartCount > 99 ? '99+' : cartCount}
-                </Text>
+                <Text style={styles.badgeText}>{badgeText}</Text>
               </View>
             )}
           </Pressable>
@@ -164,7 +165,7 @@ const styles = StyleSheet.create({
     position: 'absolute',
     top: 0,
     right: 0,
-    backgroundColor: Colors.light.danger,
+    backgroundColor: Colors.light.primary,
     borderRadius: Radius.pill,
     minWidth: 18,
     height: 18,

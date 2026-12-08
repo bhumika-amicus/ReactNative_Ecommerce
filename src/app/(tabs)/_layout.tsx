@@ -3,12 +3,12 @@ import { Home, ShoppingBag, ShoppingCart, User } from 'lucide-react-native';
 
 import { Colors, Typography } from '@/constants/theme';
 import { useCart } from '@/context/CartContext';
+import { formatBadgeCount } from '@/utils/format';
 
 export default function TabLayout() {
   const { cartCount } = useCart();
 
-  const badgeText =
-    cartCount > 0 ? (cartCount > 99 ? '99+' : cartCount) : undefined;
+  const badgeText = formatBadgeCount(cartCount);
 
   return (
     <Tabs
@@ -51,7 +51,7 @@ export default function TabLayout() {
           title: 'Cart',
           tabBarBadge: badgeText,
           tabBarBadgeStyle: {
-            backgroundColor: Colors.light.danger,
+            backgroundColor: Colors.light.primary,
             color: Colors.light.textInverse,
             fontSize: Typography.micro,
           },

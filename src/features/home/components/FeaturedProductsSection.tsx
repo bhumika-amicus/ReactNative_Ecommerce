@@ -63,7 +63,7 @@ export function FeaturedProductsSection({
         </View>
 
         <Pressable
-          onPress={() => router.push('/products')}
+          onPress={() => router.navigate('/products')}
           hitSlop={8}
           style={styles.seeAllBtn}
           accessibilityRole="button"

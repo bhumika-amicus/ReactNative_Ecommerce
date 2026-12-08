@@ -17,7 +17,12 @@ export function HeroBanner() {
 
   return (
     <Pressable
-      onPress={() => router.push('/products')}
+      onPress={() =>
+        router.navigate({
+          pathname: '/products',
+          params: { category: 'mobile-accessories' },
+        })
+      }
       style={({ pressed }) => [
         styles.container,
         pressed && styles.containerPressed,
