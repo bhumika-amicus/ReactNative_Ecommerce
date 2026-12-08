@@ -1,20 +1,25 @@
 export const ALL_CATEGORY = 'All' as const;
 
-export const CATEGORY_LABELS: Record<string, string> = {
-  electronics: 'Electronics',
-  jewelery: 'Jewelry',
-  "men's clothing": "Men's Fashion",
-  "women's clothing": "Women's Fashion",
+const SLUG_WORD_MAP: Record<string, string> = {
+  mens: "Men's",
+  womens: "Women's",
 };
 
 /**
- * Formats raw API category keys into polished UI display labels while preserving
- * the raw key for filtering and API matching.
+ * Formats hyphenated DummyJSON category slugs (e.g. "mens-shirts") into
+ * clean UI labels ("Men's Shirts") while preserving the raw slug for filtering.
  */
 export function formatCategoryLabel(category: string): string {
-  const mapped = CATEGORY_LABELS[category.toLowerCase()];
-  if (mapped) return mapped;
-  return category.charAt(0).toUpperCase() + category.slice(1);
+  if (category === ALL_CATEGORY) return ALL_CATEGORY;
+  return category
+    .split('-')
+    .filter(Boolean)
+    .map(
+      (word) =>
+        SLUG_WORD_MAP[word.toLowerCase()] ??
+        word.charAt(0).toUpperCase() + word.slice(1)
+    )
+    .join(' ');
 }
 
 export const DEFAULT_SORT_LABEL = 'Recommended' as const;

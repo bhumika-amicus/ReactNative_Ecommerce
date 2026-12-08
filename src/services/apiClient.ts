@@ -14,7 +14,7 @@ export class ApiError extends Error {
   }
 }
 
-const BASE_URL = 'https://fakestoreapi.com';
+const BASE_URL = 'https://dummyjson.com';
 
 type RequestOptions = RequestInit;
 

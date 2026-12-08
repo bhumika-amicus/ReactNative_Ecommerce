@@ -1,7 +1,9 @@
-
-export type ApiRating = {
-  rate: number;
-  count: number;
+export type ApiReview = {
+  rating: number;
+  comment: string;
+  date: string;
+  reviewerName: string;
+  reviewerEmail?: string;
 };
 
 export type ApiProduct = {
@@ -10,8 +12,23 @@ export type ApiProduct = {
   price: number;
   description: string;
   category: string;
-  image: string;
-  rating?: ApiRating;
+  thumbnail: string;
+  images: string[];
+  rating: number;
+  reviews?: ApiReview[];
+  tags?: string[];
+  brand?: string;
+  availabilityStatus?: string;
+  warrantyInformation?: string;
+  shippingInformation?: string;
+  returnPolicy?: string;
+};
+
+export type ProductReview = {
+  rating: number;
+  comment: string;
+  date: string;
+  reviewerName: string;
 };
 
 export type Product = {
@@ -21,20 +38,40 @@ export type Product = {
   rating: number;
   reviewsCount: number;
   image: string;
+  images?: string[];
   category: string;
   description?: string;
+  tags?: string[];
+  brand?: string;
+  availabilityStatus?: string;
+  warrantyInformation?: string;
+  shippingInformation?: string;
+  returnPolicy?: string;
+  reviews?: ProductReview[];
 };
-
 
 export function mapApiProductToProduct(apiItem: ApiProduct): Product {
   return {
     id: String(apiItem.id),
-    title: apiItem.title ?? 'Untitled Product',
-    price: apiItem.price ?? 0,
-    rating: apiItem.rating?.rate ?? 0,
-    reviewsCount: apiItem.rating?.count ?? 0,
-    image: apiItem.image ?? '',
-    category: apiItem.category ?? 'General',
-    description: apiItem.description ?? '',
+    title: apiItem.title,
+    price: apiItem.price,
+    rating: Number(apiItem.rating.toFixed(1)),
+    reviewsCount: apiItem.reviews?.length ?? 0,
+    image: apiItem.thumbnail,
+    images: apiItem.images,
+    category: apiItem.category,
+    description: apiItem.description,
+    tags: apiItem.tags,
+    brand: apiItem.brand,
+    availabilityStatus: apiItem.availabilityStatus,
+    warrantyInformation: apiItem.warrantyInformation,
+    shippingInformation: apiItem.shippingInformation,
+    returnPolicy: apiItem.returnPolicy,
+    reviews: apiItem.reviews?.map((review) => ({
+      rating: review.rating,
+      comment: review.comment,
+      date: review.date,
+      reviewerName: review.reviewerName,
+    })),
   };
 }

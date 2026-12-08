@@ -1,34 +1,14 @@
-import { useEffect, useState } from 'react';
 import { Animated, StyleSheet, View } from 'react-native';
 
 import { Colors, Radius, Spacing } from '@/constants/theme';
+import { usePulseAnimation } from '@/hooks/usePulseAnimation';
 
 /**
  * Lightweight skeleton placeholder matching the Product Detail layout
  * so loading transitions smoothly without layout jump.
  */
 export function ProductDetailSkeleton() {
-  const [opacity] = useState(() => new Animated.Value(0.4));
-
-  useEffect(() => {
-    const pulse = Animated.loop(
-      Animated.sequence([
-        Animated.timing(opacity, {
-          toValue: 0.85,
-          duration: 800,
-          useNativeDriver: true,
-        }),
-        Animated.timing(opacity, {
-          toValue: 0.4,
-          duration: 800,
-          useNativeDriver: true,
-        }),
-      ])
-    );
-    pulse.start();
-
-    return () => pulse.stop();
-  }, [opacity]);
+  const opacity = usePulseAnimation();
 
   return (
     <View style={styles.container}>
@@ -65,7 +45,7 @@ const styles = StyleSheet.create({
     width: '100%',
     height: 300,
     borderRadius: Radius.card,
-    backgroundColor: Colors.light.backgroundElement,
+    backgroundColor: Colors.light.backgroundSelected,
   },
   infoCard: {
     backgroundColor: Colors.light.surface,
@@ -84,31 +64,31 @@ const styles = StyleSheet.create({
     width: 84,
     height: 20,
     borderRadius: Radius.pill,
-    backgroundColor: Colors.light.backgroundElement,
+    backgroundColor: Colors.light.backgroundSelected,
   },
   ratingPlaceholder: {
     width: 96,
     height: 18,
     borderRadius: Radius.small,
-    backgroundColor: Colors.light.backgroundElement,
+    backgroundColor: Colors.light.backgroundSelected,
   },
   titleLine1: {
     width: '90%',
     height: 18,
     borderRadius: Radius.small,
-    backgroundColor: Colors.light.backgroundElement,
+    backgroundColor: Colors.light.backgroundSelected,
   },
   titleLine2: {
     width: '60%',
     height: 18,
     borderRadius: Radius.small,
-    backgroundColor: Colors.light.backgroundElement,
+    backgroundColor: Colors.light.backgroundSelected,
   },
   pricePlaceholder: {
     width: 100,
     height: 24,
     borderRadius: Radius.small,
-    backgroundColor: Colors.light.backgroundElement,
+    backgroundColor: Colors.light.backgroundSelected,
     marginTop: Spacing.xs,
   },
   divider: {
@@ -120,12 +100,12 @@ const styles = StyleSheet.create({
     width: '100%',
     height: 14,
     borderRadius: Radius.small,
-    backgroundColor: Colors.light.backgroundElement,
+    backgroundColor: Colors.light.backgroundSelected,
   },
   descLineShort: {
     width: '72%',
     height: 14,
     borderRadius: Radius.small,
-    backgroundColor: Colors.light.backgroundElement,
+    backgroundColor: Colors.light.backgroundSelected,
   },
 });

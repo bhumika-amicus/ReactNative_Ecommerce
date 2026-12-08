@@ -1,10 +1,10 @@
 import { useRouter } from 'expo-router';
 import {
-  Gem,
-  Laptop,
   type LucideIcon,
   Shirt,
   ShoppingBag,
+  Smartphone,
+  Sparkles,
   Tag,
 } from 'lucide-react-native';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
@@ -19,17 +19,17 @@ export type CategoryItem = {
 };
 
 const DEFAULT_CATEGORIES: CategoryItem[] = [
-  { id: '1', name: 'electronics', label: 'Electronics' },
-  { id: '2', name: 'jewelery', label: 'Jewelry' },
-  { id: '3', name: "men's clothing", label: 'Men' },
-  { id: '4', name: "women's clothing", label: 'Women' },
+  { id: '1', name: 'smartphones', label: 'Phones' },
+  { id: '2', name: 'beauty', label: 'Beauty' },
+  { id: '3', name: 'mens-shirts', label: 'Men' },
+  { id: '4', name: 'womens-dresses', label: 'Women' },
 ];
 
 const CATEGORY_ICONS: Record<string, LucideIcon> = {
-  electronics: Laptop,
-  jewelery: Gem,
-  "men's clothing": Shirt,
-  "women's clothing": ShoppingBag,
+  smartphones: Smartphone,
+  beauty: Sparkles,
+  'mens-shirts': Shirt,
+  'womens-dresses': ShoppingBag,
 };
 
 type ShopByCategorySectionProps = {

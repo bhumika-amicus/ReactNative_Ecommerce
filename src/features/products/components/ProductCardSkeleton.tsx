@@ -1,34 +1,14 @@
-import { useEffect, useState } from 'react';
 import { Animated, type StyleProp, StyleSheet, View, type ViewStyle } from 'react-native';
 
 import { Colors, Radius, Spacing } from '@/constants/theme';
+import { usePulseAnimation } from '@/hooks/usePulseAnimation';
 
 type ProductCardSkeletonProps = {
   style?: StyleProp<ViewStyle>;
 };
 
 export function ProductCardSkeleton({ style }: ProductCardSkeletonProps) {
-  const [opacity] = useState(() => new Animated.Value(0.4));
-
-  useEffect(() => {
-    const pulse = Animated.loop(
-      Animated.sequence([
-        Animated.timing(opacity, {
-          toValue: 0.85,
-          duration: 800,
-          useNativeDriver: true,
-        }),
-        Animated.timing(opacity, {
-          toValue: 0.4,
-          duration: 800,
-          useNativeDriver: true,
-        }),
-      ])
-    );
-    pulse.start();
-
-    return () => pulse.stop();
-  }, [opacity]);
+  const opacity = usePulseAnimation();
 
   return (
     <View style={[styles.card, style]}>
@@ -64,7 +44,7 @@ const styles = StyleSheet.create({
   imagePlaceholder: {
     width: '100%',
     height: 140,
-    backgroundColor: Colors.light.backgroundElement,
+    backgroundColor: Colors.light.backgroundSelected,
   },
   infoWrapper: {
     paddingHorizontal: Spacing.compact,
@@ -73,14 +53,14 @@ const styles = StyleSheet.create({
   titleLine1: {
     height: 12,
     width: '85%',
-    backgroundColor: Colors.light.backgroundElement,
+    backgroundColor: Colors.light.backgroundSelected,
     borderRadius: Radius.small,
     marginBottom: Spacing.xs,
   },
   titleLine2: {
     height: 12,
     width: '55%',
-    backgroundColor: Colors.light.backgroundElement,
+    backgroundColor: Colors.light.backgroundSelected,
     borderRadius: Radius.small,
     marginBottom: Spacing.xs,
   },
@@ -95,13 +75,13 @@ const styles = StyleSheet.create({
   pricePlaceholder: {
     height: 16,
     width: 48,
-    backgroundColor: Colors.light.backgroundElement,
+    backgroundColor: Colors.light.backgroundSelected,
     borderRadius: Radius.small,
   },
   btnPlaceholder: {
     height: 28,
     width: 52,
-    backgroundColor: Colors.light.backgroundElement,
+    backgroundColor: Colors.light.backgroundSelected,
     borderRadius: Radius.button,
   },
 });

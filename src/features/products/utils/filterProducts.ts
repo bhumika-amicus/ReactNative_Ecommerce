@@ -1,16 +1,6 @@
-import type { Product } from '../types/product';
 import { ALL_CATEGORY, type ProductFilterState } from '../types/filter';
+import type { Product } from '../types/product';
 
-/**
- * Pure, deterministic utility to filter and sort products based on user criteria.
- *
- * Optimization & Best Practices:
- * 1. Category check runs first: A string equality check O(1) short-circuits immediately,
- *    avoiding more expensive lowercase substring searches on title and description.
- * 2. Immutable sorting: Creates a shallow copy ([...filtered]) before sorting to ensure
- *    the raw catalog cache is never mutated in memory.
- * 3. Null sorting: When sortBy is null, the natural API catalog order is preserved.
- */
 export function filterAndSortProducts(
   products: Product[],
   filters: ProductFilterState
@@ -27,15 +17,19 @@ export function filterAndSortProducts(
 
     if (!matchesCategory) return false;
 
-    // Check Search Query Match (matches title OR description)
+    // Check Search Query Match (matches title, brand, tags, OR description)
     if (!normalizedQuery) return true;
 
     const matchesTitle = item.title.toLowerCase().includes(normalizedQuery);
-    const matchesDescription = item.description
-      ? item.description.toLowerCase().includes(normalizedQuery)
-      : false;
+    const matchesBrand =
+      item.brand?.toLowerCase().includes(normalizedQuery) ?? false;
+    const matchesTags =
+      item.tags?.some((tag) => tag.toLowerCase().includes(normalizedQuery)) ??
+      false;
+    const matchesDescription =
+      item.description?.toLowerCase().includes(normalizedQuery) ?? false;
 
-    return matchesTitle || matchesDescription;
+    return matchesTitle || matchesBrand || matchesTags || matchesDescription;
   });
 
   // 2. Sorting (Only sort if a sort option is actively selected)

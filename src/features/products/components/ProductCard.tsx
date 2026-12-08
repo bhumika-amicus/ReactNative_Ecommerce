@@ -1,6 +1,6 @@
 import { Image } from 'expo-image';
 import { useRouter } from 'expo-router';
-import { Check, Plus, Star } from 'lucide-react-native';
+import { Check, ShoppingCart, Star } from 'lucide-react-native';
 import { Pressable, StyleProp, StyleSheet, Text, View, ViewStyle } from 'react-native';
 
 import { Button, Card } from '@/components/ui';
@@ -70,7 +70,7 @@ export function ProductCard({ product, style }: ProductCardProps) {
         </View>
 
         <View style={styles.infoWrapper}>
-          <Text style={styles.title} numberOfLines={2}>
+          <Text style={styles.title}>
             {product.title}
           </Text>
         </View>
@@ -83,13 +83,14 @@ export function ProductCard({ product, style }: ProductCardProps) {
         </Text>
 
         <Button
+          title={isAdded ? 'Added' : 'Add'}
           variant={isAdded ? 'success' : 'primary'}
           size="sm"
           icon={({ color, size }) =>
             isAdded ? (
               <Check size={size} color={color} strokeWidth={2.5} />
             ) : (
-              <Plus size={size} color={color} strokeWidth={2.5} />
+              <ShoppingCart size={size} color={color} />
             )
           }
           onPress={handleQuickAdd}
@@ -178,10 +179,9 @@ const styles = StyleSheet.create({
     color: Colors.light.text,
   },
   addBtn: {
-    width: Spacing.xxl,
     height: Spacing.xxl,
     paddingVertical: Spacing.none,
-    paddingHorizontal: Spacing.none,
-    borderRadius: Radius.pill,
+    paddingHorizontal: Spacing.compact,
+    borderRadius: Radius.button,
   },
 });

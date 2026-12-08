@@ -96,7 +96,7 @@ export default function CheckoutScreen() {
     <ScreenLayout title="Checkout" showBack edges={['top', 'bottom']}>
 
       <KeyboardAvoidingView
-        behavior={Platform.OS === 'ios' ? 'padding' : undefined}
+        behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
         style={styles.keyboardView}
       >
         <ScrollView

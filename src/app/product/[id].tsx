@@ -1,13 +1,14 @@
-import { Image } from 'expo-image';
 import { useLocalSearchParams } from 'expo-router';
-import { Check, ShoppingBag, Star } from 'lucide-react-native';
-import { useCallback, useState } from 'react';
 import {
-  ScrollView,
-  StyleSheet,
-  Text,
-  View,
-} from 'react-native';
+  Check,
+  RotateCcw,
+  ShieldCheck,
+  ShoppingBag,
+  Star,
+  Truck,
+} from 'lucide-react-native';
+import { type ComponentRef, useCallback, useRef, useState } from 'react';
+import { ScrollView, StyleSheet, Text, View } from 'react-native';
 
 import { ScreenLayout } from '@/components/layout/ScreenLayout';
 import { Button, QuantitySelector, StatusMessage } from '@/components/ui';
@@ -20,6 +21,8 @@ import {
 } from '@/constants/theme';
 import { MAX_CART_ITEM_QUANTITY, useCart } from '@/context/CartContext';
 import { ProductDetailSkeleton } from '@/features/products/components/ProductDetailSkeleton';
+import { ProductImageGallery } from '@/features/products/components/ProductImageGallery';
+import { ProductReviewsSection } from '@/features/products/components/ProductReviewsSection';
 import { fetchProductById } from '@/features/products/services/productService';
 import { formatCategoryLabel } from '@/features/products/types/filter';
 import type { Product } from '@/features/products/types/product';
@@ -27,10 +30,18 @@ import { useFetch } from '@/hooks/useFetch';
 import { useTransientFlag } from '@/hooks/useTransientFlag';
 import { formatPrice } from '@/utils/format';
 
+const POLICY_CONFIG = [
+  { key: 'shippingInformation', icon: Truck },
+  { key: 'warrantyInformation', icon: ShieldCheck },
+  { key: 'returnPolicy', icon: RotateCcw },
+] as const;
+
 export default function ProductDetailScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const { addToCart } = useCart();
   const [quantity, setQuantity] = useState(1);
+  const scrollRef = useRef<ComponentRef<typeof ScrollView>>(null);
+  const reviewsOffsetRef = useRef(0);
   const { active: isAdded, trigger: triggerAddedFeedback } = useTransientFlag();
 
   const fetchDetail = useCallback(
@@ -48,7 +59,6 @@ export default function ProductDetailScreen() {
     enabled: Boolean(id),
   });
 
-  // ─── STATE A: Initial Loading ────────────────────────────────────
   if (loading) {
     return (
       <ScreenLayout title="Product Details" showBack showCart>
@@ -57,7 +67,6 @@ export default function ProductDetailScreen() {
     );
   }
 
-  // ─── STATE B: Error State with Retry Button ──────────────────────
   if (error || !product) {
     const isNotFound =
       error?.toLowerCase().includes('not find') || error?.includes('404');
@@ -79,13 +88,28 @@ export default function ProductDetailScreen() {
   }
 
   const totalPrice = product.price * quantity;
+  const gallery =
+    product.images && product.images.length > 0
+      ? product.images
+      : [product.image];
+  const isLowStock =
+    product.availabilityStatus?.toLowerCase().includes('low') ||
+    product.availabilityStatus?.toLowerCase().includes('out');
 
   const handleAddToCart = () => {
     addToCart(product, quantity);
     triggerAddedFeedback();
   };
 
-  // ─── STATE C: Success State with Full Details ────────────────────
+  const handleReviewsExpand = () => {
+    requestAnimationFrame(() => {
+      scrollRef.current?.scrollTo({
+        y: Math.max(0, reviewsOffsetRef.current - Spacing.three),
+        animated: true,
+      });
+    });
+  };
+
   return (
     <ScreenLayout
       title="Product Details"
@@ -93,31 +117,25 @@ export default function ProductDetailScreen() {
       showCart
       edges={['top', 'bottom']}
     >
-
-      {/* 2. Scrollable Product Details */}
       <ScrollView
+        ref={scrollRef}
         style={styles.scrollView}
         contentContainerStyle={styles.scrollContent}
         showsVerticalScrollIndicator={false}
       >
-        {/* Large Product Image with Shared Hardware-Accelerated Cache */}
-        <View style={styles.imageCard}>
-          <Image
-            source={{ uri: product.image }}
-            style={styles.heroImage}
-            contentFit="contain"
-            cachePolicy="memory-disk"
-            transition={200}
-          />
-        </View>
+        <ProductImageGallery images={gallery} />
 
-        {/* Product Info Section */}
         <View style={styles.infoSection}>
           <View style={styles.metaRow}>
-            <View style={styles.categoryPill}>
-              <Text style={styles.categoryText}>
-                {formatCategoryLabel(product.category)}
-              </Text>
+            <View style={styles.badgeGroup}>
+              <View style={styles.categoryPill}>
+                <Text style={styles.categoryText}>
+                  {formatCategoryLabel(product.category)}
+                </Text>
+              </View>
+              {product.brand && (
+                <Text style={styles.brandText}>{product.brand}</Text>
+              )}
             </View>
 
             <View style={styles.ratingBadge}>
@@ -127,31 +145,70 @@ export default function ProductDetailScreen() {
                 fill={Colors.light.star}
               />
               <Text style={styles.ratingScore}>{product.rating}</Text>
-              <Text style={styles.reviewsCount}>({product.reviewsCount} reviews)</Text>
             </View>
           </View>
 
           <Text style={styles.title}>{product.title}</Text>
 
           <View style={styles.priceContainer}>
-            <Text style={styles.price}>
-              {formatPrice(product.price)}
-            </Text>
+            <View style={styles.priceRow}>
+              <Text style={styles.price}>{formatPrice(product.price)}</Text>
+              {product.availabilityStatus && (
+                <View
+                  style={[
+                    styles.stockBadge,
+                    isLowStock ? styles.stockBadgeWarn : styles.stockBadgeOk,
+                  ]}
+                >
+                  <Text
+                    style={[
+                      styles.stockText,
+                      isLowStock ? styles.stockTextWarn : styles.stockTextOk,
+                    ]}
+                  >
+                    {product.availabilityStatus}
+                  </Text>
+                </View>
+              )}
+            </View>
             <Text style={styles.taxInclusive}>Inclusive of all taxes</Text>
           </View>
 
-          {/* Description */}
           <View style={styles.descriptionContainer}>
             <Text style={styles.sectionHeading}>About this product</Text>
-            <Text style={styles.description}>
-              {product.description ||
-                'Crafted for premium performance and modern living. Features high-grade durable materials, sleek ergonomics, and dependable everyday quality.'}
-            </Text>
+            <Text style={styles.description}>{product.description}</Text>
           </View>
+
+          {POLICY_CONFIG.some(({ key }) => Boolean(product[key])) && (
+            <View style={styles.policyContainer}>
+              {POLICY_CONFIG.map(({ key, icon: Icon }) => {
+                const text = product[key];
+                if (!text) return null;
+
+                return (
+                  <View key={key} style={styles.policyRow}>
+                    <Icon size={15} color={Colors.light.primary} />
+                    <Text style={styles.policyText}>{text}</Text>
+                  </View>
+                );
+              })}
+            </View>
+          )}
+        </View>
+
+        <View
+          onLayout={(e) => {
+            reviewsOffsetRef.current = e.nativeEvent.layout.y;
+          }}
+        >
+          <ProductReviewsSection
+            reviews={product.reviews}
+            averageRating={product.rating}
+            onExpand={handleReviewsExpand}
+          />
         </View>
       </ScrollView>
 
-      {/* 3. Sticky Bottom Action Bar with Stepper & Add to Cart */}
       <View style={styles.bottomBar}>
         <View style={styles.stepperWrapper}>
           <Text style={styles.stepperLabel}>Qty:</Text>
@@ -195,20 +252,6 @@ const styles = StyleSheet.create({
     padding: Spacing.three,
     paddingBottom: Spacing.four,
   },
-  imageCard: {
-    backgroundColor: Colors.light.surface,
-    borderRadius: Radius.card,
-    height: 280,
-    alignItems: 'center',
-    justifyContent: 'center',
-    borderWidth: 1,
-    borderColor: Colors.light.border,
-    padding: Spacing.two,
-  },
-  heroImage: {
-    width: '100%',
-    height: '100%',
-  },
   infoSection: {
     marginTop: Spacing.three,
     backgroundColor: Colors.light.surface,
@@ -222,6 +265,13 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'space-between',
     marginBottom: Spacing.two,
+    gap: Spacing.two,
+  },
+  badgeGroup: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: Spacing.sm,
+    flexShrink: 1,
   },
   categoryPill: {
     backgroundColor: Colors.light.backgroundElement,
@@ -235,6 +285,11 @@ const styles = StyleSheet.create({
     color: Colors.light.primary,
     textTransform: 'uppercase',
   },
+  brandText: {
+    fontSize: Typography.caption,
+    fontWeight: '600',
+    color: Colors.light.textSecondary,
+  },
   ratingBadge: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -245,10 +300,6 @@ const styles = StyleSheet.create({
     fontWeight: '700',
     color: Colors.light.text,
   },
-  reviewsCount: {
-    fontSize: Typography.caption,
-    color: Colors.light.textSecondary,
-  },
   title: {
     fontSize: Typography.heading,
     fontWeight: '700',
@@ -258,10 +309,37 @@ const styles = StyleSheet.create({
   priceContainer: {
     marginBottom: Spacing.three,
   },
+  priceRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    gap: Spacing.two,
+  },
   price: {
     fontSize: Typography.heading,
     fontWeight: '700',
     color: Colors.light.primary,
+  },
+  stockBadge: {
+    paddingVertical: Spacing.xxs,
+    paddingHorizontal: Spacing.sm,
+    borderRadius: Radius.pill,
+  },
+  stockBadgeOk: {
+    backgroundColor: Colors.light.promos.blue.bg,
+  },
+  stockBadgeWarn: {
+    backgroundColor: Colors.light.promos.amber.bg,
+  },
+  stockText: {
+    fontSize: Typography.micro,
+    fontWeight: '700',
+  },
+  stockTextOk: {
+    color: Colors.light.primary,
+  },
+  stockTextWarn: {
+    color: Colors.light.promos.amber.accent,
   },
   taxInclusive: {
     fontSize: Typography.micro,
@@ -283,6 +361,23 @@ const styles = StyleSheet.create({
     fontSize: Typography.small,
     color: Colors.light.textSecondary,
     lineHeight: LineHeight.body,
+  },
+  policyContainer: {
+    borderTopWidth: 1,
+    borderTopColor: Colors.light.border,
+    marginTop: Spacing.three,
+    paddingTop: Spacing.three,
+    gap: Spacing.sm,
+  },
+  policyRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: Spacing.sm,
+  },
+  policyText: {
+    fontSize: Typography.caption,
+    color: Colors.light.text,
+    fontWeight: '500',
   },
   bottomBar: {
     backgroundColor: Colors.light.surface,
