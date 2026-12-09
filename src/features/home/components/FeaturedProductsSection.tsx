@@ -91,7 +91,7 @@ export function FeaturedProductsSection({
           <ProductCardSkeleton style={styles.productCard} />
         </ScrollView>
       ) : error && featured.length === 0 ? (
-        /* State B: Graceful Inline Retry (Never leave an awkward blank void on Home) */
+        /* State B: Graceful Inline Retry */
         <StatusMessage
           variant="error"
           compact

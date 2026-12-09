@@ -79,6 +79,10 @@ function cartReducer(state: CartItem[], action: CartAction): CartItem[] {
         (item) => item.product.id === product.id
       );
 
+      //checks if product.id already exists in state:
+      //Already in cart: adds the quantity to the existing item (capped at MAX_CART_ITEM_QUANTITY = 99).
+      //New item: appends { product, quantity } to the items array.
+
       if (existingIndex > -1) {
         return state.map((item, index) =>
           index === existingIndex

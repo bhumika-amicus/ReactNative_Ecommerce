@@ -46,6 +46,7 @@ export default function ProductsScreen() {
     filteredProducts,
   } = useProductFilters(products);
 
+
   // 3. Mobile infinite scroll batching (resets when debounced filterKey changes)
   const filterKey = `${selectedCategory}-${debouncedSearchQuery}-${sortBy}`;
   const {
@@ -139,11 +140,10 @@ export default function ProductsScreen() {
                 title="No products found"
                 message={
                   debouncedSearchQuery.trim()
-                    ? `No products matching "${debouncedSearchQuery}"${
-                        selectedCategory !== ALL_CATEGORY
-                          ? ` in ${selectedCategory}`
-                          : ''
-                      }.`
+                    ? `No products matching "${debouncedSearchQuery}"${selectedCategory !== ALL_CATEGORY
+                      ? ` in ${selectedCategory}`
+                      : ''
+                    }.`
                     : `No products available in ${selectedCategory}.`
                 }
                 actionLabel="Reset All Filters"
