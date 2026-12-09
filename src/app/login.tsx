@@ -9,13 +9,15 @@ export default function LoginScreen() {
   const { redirect } = useLocalSearchParams<{ redirect?: string }>();
   const { isAuthenticated } = useAuth();
 
-  if (isAuthenticated && redirect !== '/checkout') {
+  if (isAuthenticated && redirect !== '/checkout' && redirect !== '/orders') {
     return <Redirect href="/profile" />;
   }
 
   const handleSuccess = () => {
     if (redirect === '/checkout') {
       router.replace('/checkout');
+    } else if (redirect === '/orders') {
+      router.replace('/orders');
     } else if (router.canGoBack()) {
       router.back();
     } else {

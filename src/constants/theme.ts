@@ -25,6 +25,7 @@ export const Colors = {
     // System Status & Ratings
     star: '#F5A623',
     success: '#16A34A',
+    successSoft: '#DCFCE7',
     successPressed: '#15803D',
     danger: '#DC2626',
     dangerPressed: '#B91C1C',
@@ -78,6 +79,7 @@ export const Colors = {
 
     star: '#FBBF24',
     success: '#4ADE80',
+    successSoft: '#14532D',
     successPressed: '#22C55E',
     danger: '#F87171',
     dangerPressed: '#DC2626',

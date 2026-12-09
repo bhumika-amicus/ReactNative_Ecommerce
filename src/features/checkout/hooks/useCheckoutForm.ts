@@ -33,8 +33,8 @@ const INITIAL_FORM_DATA: CheckoutFormData = {
  */
 export function useCheckoutForm() {
   const router = useRouter();
-  const { user } = useAuth();
-  const { totalPrice, clearCart } = useCart();
+  const { user, addOrder } = useAuth();
+  const { items, cartCount, totalPrice, clearCart } = useCart();
 
   const [prevUserId, setPrevUserId] = useState<string | null>(user?.id ?? null);
   const [formData, setFormData] = useState<CheckoutFormData>(() =>
@@ -118,9 +118,25 @@ export function useCheckoutForm() {
     }
 
     setFormData(trimmedData);
-    const randomId = `#TRD-${Math.floor(10000 + Math.random() * 90000)}`;
+    const orderNumber = `TRD-${Math.floor(10000 + Math.random() * 90000)}`;
+    const orderDate = new Date().toLocaleDateString('en-US', {
+      month: 'short',
+      day: '2-digit',
+      year: 'numeric',
+    });
+
+    void addOrder({
+      id: orderNumber,
+      date: orderDate,
+      status: 'Processing',
+      itemCount: cartCount,
+      shippingMethod: selectedShippingOption?.title ?? 'Standard Delivery',
+      total: grandTotal,
+      items,
+    });
+
     setConfirmedTotal(grandTotal);
-    setConfirmedOrderId(randomId);
+    setConfirmedOrderId(`#${orderNumber}`);
     setOrderConfirmed(true);
     clearCart();
   };
@@ -128,6 +144,11 @@ export function useCheckoutForm() {
   const handleFinishShopping = () => {
     setOrderConfirmed(false);
     router.replace('/(tabs)/products');
+  };
+
+  const handleViewOrders = () => {
+    setOrderConfirmed(false);
+    router.replace('/orders');
   };
 
   return {
@@ -142,5 +163,6 @@ export function useCheckoutForm() {
     bindField,
     handlePlaceOrder,
     handleFinishShopping,
+    handleViewOrders,
   };
 }

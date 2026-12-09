@@ -1,4 +1,5 @@
 import { Image } from 'expo-image';
+import { useRouter } from 'expo-router';
 import {
   ActivityIndicator,
   Alert,
@@ -9,6 +10,7 @@ import {
   View,
 } from 'react-native';
 import {
+  ArrowRight,
   Camera,
   LogOut,
   Mail,
@@ -23,10 +25,14 @@ import { Button, Card } from '@/components/ui';
 import { Colors, Radius, Spacing, Typography } from '@/constants/theme';
 import { useAuth } from '@/context/AuthContext';
 import { LoginForm } from '@/features/auth/components/LoginForm';
+import { OrderStatusBadge } from '@/features/orders/components/OrderStatusBadge';
 import { useImagePicker } from '@/hooks/useImagePicker';
 import { formatPrice } from '@/utils/format';
 
+const PROFILE_RECENT_ORDERS_LIMIT = 2;
+
 export default function ProfileScreen() {
+  const router = useRouter();
   const { user, isLoading, logout, updateAvatar } = useAuth();
   const { isPicking, takePhoto, pickFromLibrary } = useImagePicker();
 
@@ -195,37 +201,63 @@ export default function ProfileScreen() {
               <Package size={18} color={Colors.light.primary} />
               <Text style={styles.sectionTitle}>Recent Orders</Text>
             </View>
+            {user.recentOrders.length > 0 && (
+              <Pressable
+                onPress={() => router.push('/orders')}
+                hitSlop={8}
+                style={styles.viewAllBtn}
+                accessibilityRole="button"
+                accessibilityLabel="View all orders"
+              >
+                <Text style={styles.viewAllText}>View All</Text>
+                <ArrowRight size={14} color={Colors.light.primary} />
+              </Pressable>
+            )}
           </View>
 
           {user.recentOrders.length === 0 ? (
             <Text style={styles.emptyOrdersText}>No recent orders yet.</Text>
           ) : (
-            user.recentOrders.map((order) => (
-              <View key={order.id} style={styles.orderBox}>
-                <View style={styles.orderTopRow}>
-                  <Text style={styles.orderIdText}>Order #{order.id}</Text>
-                  <Text style={styles.orderDateText}>{order.date}</Text>
-                </View>
-
-                <View style={styles.divider} />
-
-                <View style={styles.orderBottomRow}>
-                  <View style={styles.orderItemsInfo}>
-                    <Text style={styles.orderItemsCount}>
-                      {order.itemCount}{' '}
-                      {order.itemCount === 1 ? 'Item' : 'Items'}
-                    </Text>
-                    <Text style={styles.orderShippingText}>
-                      {order.shippingMethod}
-                    </Text>
+            user.recentOrders
+              .slice(0, PROFILE_RECENT_ORDERS_LIMIT)
+              .map((order) => (
+                <Pressable
+                  key={order.id}
+                  onPress={() => router.push('/orders')}
+                  style={({ pressed }) => [
+                    styles.orderBox,
+                    pressed && styles.orderBoxPressed,
+                  ]}
+                  accessibilityRole="button"
+                  accessibilityLabel={`View Order #${order.id}`}
+                >
+                  <View style={styles.orderTopRow}>
+                    <View>
+                      <Text style={styles.orderIdText}>Order #{order.id}</Text>
+                      <Text style={styles.orderDateText}>{order.date}</Text>
+                    </View>
+                    <OrderStatusBadge status={order.status} />
                   </View>
 
-                  <Text style={styles.orderTotalText}>
-                    {formatPrice(order.total)}
-                  </Text>
-                </View>
-              </View>
-            ))
+                  <View style={styles.divider} />
+
+                  <View style={styles.orderBottomRow}>
+                    <View style={styles.orderItemsInfo}>
+                      <Text style={styles.orderItemsCount}>
+                        {order.itemCount}{' '}
+                        {order.itemCount === 1 ? 'Item' : 'Items'}
+                      </Text>
+                      <Text style={styles.orderShippingText}>
+                        {order.shippingMethod}
+                      </Text>
+                    </View>
+
+                    <Text style={styles.orderTotalText}>
+                      {formatPrice(order.total)}
+                    </Text>
+                  </View>
+                </Pressable>
+              ))
           )}
         </Card>
 
@@ -248,6 +280,16 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     alignItems: 'center',
     paddingHorizontal: Spacing.three,
+  },
+  viewAllBtn: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: Spacing.xs,
+  },
+  viewAllText: {
+    fontSize: Typography.small,
+    fontWeight: '600',
+    color: Colors.light.primary,
   },
   emptyOrdersText: {
     fontSize: Typography.small,
@@ -373,6 +415,9 @@ const styles = StyleSheet.create({
     borderRadius: Radius.button,
     padding: Spacing.three,
     gap: Spacing.two,
+  },
+  orderBoxPressed: {
+    opacity: 0.8,
   },
   orderTopRow: {
     flexDirection: 'row',

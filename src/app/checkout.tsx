@@ -46,6 +46,7 @@ export default function CheckoutScreen() {
     bindField,
     handlePlaceOrder,
     handleFinishShopping,
+    handleViewOrders,
   } = useCheckoutForm();
 
   const emailRef = useRef<ComponentRef<typeof TextInput>>(null);
@@ -61,6 +62,21 @@ export default function CheckoutScreen() {
     });
   };
 
+  // Check auth before cart state so unauthenticated users are always redirected first
+  if (authLoading) {
+    return (
+      <ScreenLayout title="Checkout" showBack edges={['top', 'bottom']}>
+        <View style={styles.authLoadingContainer}>
+          <ActivityIndicator size="large" color={Colors.light.primary} />
+        </View>
+      </ScreenLayout>
+    );
+  }
+
+  if (!isAuthenticated) {
+    return <Redirect href="/login?redirect=/checkout" />;
+  }
+
   if (cartCount === 0 && !orderConfirmed) {
     return (
       <ScreenLayout title="Checkout" showBack edges={['top', 'bottom']}>
@@ -74,22 +90,6 @@ export default function CheckoutScreen() {
         />
       </ScreenLayout>
     );
-  }
-
-  // Handle authentication loading state and redirect if not authenticated
-  if (authLoading) {
-    return (
-      <ScreenLayout title="Checkout" showBack edges={['top', 'bottom']}>
-        <View style={styles.authLoadingContainer}>
-          <ActivityIndicator size="large" color={Colors.light.primary} />
-        </View>
-      </ScreenLayout>
-    );
-  }
-
-  // Redirect to login if the user is not authenticated
-  if (!isAuthenticated) {
-    return <Redirect href="/login?redirect=/checkout" />;
   }
 
   return (
@@ -230,6 +230,7 @@ export default function CheckoutScreen() {
         shippingTitle={selectedShippingOption?.title ?? 'Standard Delivery'}
         grandTotal={confirmedTotal}
         onDismiss={handleFinishShopping}
+        onViewOrders={handleViewOrders}
       />
     </ScreenLayout>
   );

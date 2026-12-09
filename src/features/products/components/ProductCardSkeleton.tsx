@@ -43,7 +43,7 @@ const styles = StyleSheet.create({
   },
   imagePlaceholder: {
     width: '100%',
-    height: 140,
+    height: 170,
     backgroundColor: Colors.light.backgroundSelected,
   },
   infoWrapper: {

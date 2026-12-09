@@ -15,22 +15,139 @@
     },
     "recentOrders": [
       {
+        "id": "TRD-88102",
+        "date": "Dec 08, 2026",
+        "status": "Processing",
+        "itemCount": 2,
+        "shippingMethod": "Overnight Priority",
+        "total": 49.97,
+        "items": [
+          {
+            "product": {
+              "id": "2",
+              "title": "Eyeshadow Palette with Mirror",
+              "price": 19.99,
+              "rating": 2.9,
+              "reviewsCount": 3,
+              "image": "https://cdn.dummyjson.com/product-images/beauty/eyeshadow-palette-with-mirror/thumbnail.webp",
+              "category": "beauty"
+            },
+            "quantity": 1
+          },
+          {
+            "product": {
+              "id": "1",
+              "title": "Essence Mascara Lash Princess",
+              "price": 9.99,
+              "rating": 2.6,
+              "reviewsCount": 3,
+              "image": "https://cdn.dummyjson.com/product-images/beauty/essence-mascara-lash-princess/thumbnail.webp",
+              "category": "beauty"
+            },
+            "quantity": 1
+          }
+        ]
+      },
+      {
         "id": "TRD-84920",
         "date": "Nov 26, 2026",
-        "itemCount": 2,
+        "status": "Delivered",
+        "itemCount": 3,
         "shippingMethod": "Standard Delivery",
-        "total": 149.95
+        "total": 44.97,
+        "items": [
+          {
+            "product": {
+              "id": "1",
+              "title": "Essence Mascara Lash Princess",
+              "price": 9.99,
+              "rating": 2.6,
+              "reviewsCount": 3,
+              "image": "https://cdn.dummyjson.com/product-images/beauty/essence-mascara-lash-princess/thumbnail.webp",
+              "category": "beauty"
+            },
+            "quantity": 1
+          },
+          {
+            "product": {
+              "id": "2",
+              "title": "Eyeshadow Palette with Mirror",
+              "price": 19.99,
+              "rating": 2.9,
+              "reviewsCount": 3,
+              "image": "https://cdn.dummyjson.com/product-images/beauty/eyeshadow-palette-with-mirror/thumbnail.webp",
+              "category": "beauty"
+            },
+            "quantity": 1
+          },
+          {
+            "product": {
+              "id": "3",
+              "title": "Powder Canister",
+              "price": 14.99,
+              "rating": 4.6,
+              "reviewsCount": 3,
+              "image": "https://cdn.dummyjson.com/product-images/beauty/powder-canister/thumbnail.webp",
+              "category": "beauty"
+            },
+            "quantity": 1
+          }
+        ]
+      },
+      {
+        "id": "TRD-81205",
+        "date": "Nov 18, 2026",
+        "status": "Shipped",
+        "itemCount": 1,
+        "shippingMethod": "Express Delivery",
+        "total": 24.98,
+        "items": [
+          {
+            "product": {
+              "id": "3",
+              "title": "Powder Canister",
+              "price": 14.99,
+              "rating": 4.6,
+              "reviewsCount": 3,
+              "image": "https://cdn.dummyjson.com/product-images/beauty/powder-canister/thumbnail.webp",
+              "category": "beauty"
+            },
+            "quantity": 1
+          }
+        ]
+      },
+      {
+        "id": "TRD-79540",
+        "date": "Nov 10, 2026",
+        "status": "Cancelled",
+        "itemCount": 1,
+        "shippingMethod": "Standard Delivery",
+        "total": 9.99,
+        "items": [
+          {
+            "product": {
+              "id": "1",
+              "title": "Essence Mascara Lash Princess",
+              "price": 9.99,
+              "rating": 2.6,
+              "reviewsCount": 3,
+              "image": "https://cdn.dummyjson.com/product-images/beauty/essence-mascara-lash-princess/thumbnail.webp",
+              "category": "beauty"
+            },
+            "quantity": 1
+          }
+        ]
       }
     ]
   },
   {
     "id": "usr_2",
-    "name": "Aarav Sharma",
-    "email": "aarav@example.com",
+    "name": "Neeta Deshmukh",
+    "email": "neeta@example.com",
     "password": "password123",
     "phone": "+91 91234 56789",
     "savedAddress": {
-      "recipientName": "Aarav Sharma",
+      "recipientName": "Neeta Deshmukh",
       "street": "42 MG Road, Suite 12",
       "city": "Bengaluru",
       "state": "Karnataka",
@@ -41,9 +158,24 @@
       {
         "id": "TRD-90314",
         "date": "Dec 01, 2026",
+        "status": "Delivered",
         "itemCount": 1,
         "shippingMethod": "Express Delivery",
-        "total": 89.0
+        "total": 24.98,
+        "items": [
+          {
+            "product": {
+              "id": "3",
+              "title": "Powder Canister",
+              "price": 14.99,
+              "rating": 4.6,
+              "reviewsCount": 3,
+              "image": "https://cdn.dummyjson.com/product-images/beauty/powder-canister/thumbnail.webp",
+              "category": "beauty"
+            },
+            "quantity": 1
+          }
+        ]
       }
     ]
   }

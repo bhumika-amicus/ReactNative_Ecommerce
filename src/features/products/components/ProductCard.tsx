@@ -74,7 +74,7 @@ export const ProductCard = memo(function ProductCard({
         </View>
 
         <View style={styles.infoWrapper}>
-          <Text style={styles.title}>
+          <Text style={styles.title} numberOfLines={2}>
             {product.title}
           </Text>
         </View>
@@ -127,7 +127,7 @@ const styles = StyleSheet.create({
   },
   imageContainer: {
     width: '100%',
-    height: 140,
+    height: 170,
     backgroundColor: Colors.light.backgroundElement,
     alignItems: 'center',
     justifyContent: 'center',

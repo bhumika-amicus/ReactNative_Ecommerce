@@ -1,5 +1,5 @@
 import { Modal, StyleSheet, Text, View } from 'react-native';
-import { CheckCircle2, ShoppingBag } from 'lucide-react-native';
+import { CheckCircle2, Package, ShoppingBag } from 'lucide-react-native';
 
 import { Button, Card } from '@/components/ui';
 import {
@@ -21,6 +21,7 @@ export interface OrderSuccessModalProps {
   shippingTitle: string;
   grandTotal: number;
   onDismiss: () => void;
+  onViewOrders?: () => void;
 }
 
 /**
@@ -36,6 +37,7 @@ export function OrderSuccessModal({
   shippingTitle,
   grandTotal,
   onDismiss,
+  onViewOrders,
 }: OrderSuccessModalProps) {
   return (
     <Modal
@@ -87,6 +89,17 @@ export function OrderSuccessModal({
             onPress={onDismiss}
             style={styles.continueButton}
           />
+
+          {onViewOrders && (
+            <Button
+              title="View Order History"
+              variant="outline"
+              size="md"
+              icon={({ color, size }) => <Package size={size} color={color} />}
+              onPress={onViewOrders}
+              style={styles.ordersButton}
+            />
+          )}
         </Card>
       </View>
     </Modal>
@@ -161,5 +174,8 @@ const styles = StyleSheet.create({
   continueButton: {
     width: '100%',
     marginTop: Spacing.xs,
+  },
+  ordersButton: {
+    width: '100%',
   },
 });

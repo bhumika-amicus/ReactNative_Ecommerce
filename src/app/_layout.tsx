@@ -1,12 +1,11 @@
-import { type ErrorBoundaryProps, Stack } from 'expo-router';
-import { StatusBar } from 'expo-status-bar';
-import { StyleSheet } from 'react-native';
-import { SafeAreaView } from 'react-native-safe-area-context';
-
 import { StatusMessage } from '@/components/ui';
 import { Colors } from '@/constants/theme';
 import { AuthProvider } from '@/context/AuthContext';
 import { CartProvider } from '@/context/CartContext';
+import { type ErrorBoundaryProps, Stack } from 'expo-router';
+import { StatusBar } from 'expo-status-bar';
+import { StyleSheet } from 'react-native';
+import { SafeAreaView } from 'react-native-safe-area-context';
 
 /**
  * Global ErrorBoundary exported from the root layout.
@@ -49,6 +48,7 @@ export default function RootLayout() {
           <Stack.Screen name="(tabs)" />
           <Stack.Screen name="product/[id]" />
           <Stack.Screen name="checkout" />
+          <Stack.Screen name="orders" />
           <Stack.Screen name="login" />
         </Stack>
       </CartProvider>
